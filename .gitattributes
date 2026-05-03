@@ -1,0 +1,22 @@
+* text=auto eol=lf
+
+*.swift text diff=swift
+*.md text diff=markdown
+*.json text diff=json
+*.yml text
+*.yaml text
+*.plist text
+*.pbxproj text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.heic binary
+*.pdf binary
+*.mov binary
+*.mp4 binary
+*.xcassets/** binary
+
+# Consider Git LFS/locking for large design assets if the project later adds them.
+

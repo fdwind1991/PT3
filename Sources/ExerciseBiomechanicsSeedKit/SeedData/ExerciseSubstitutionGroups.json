@@ -1,0 +1,4 @@
+{
+  "defaultPolicy": "Groups are generated from canonical exercises using target muscle, region, movement pattern, equipment, resistance profile and fatigue profile. Generated groups include close alternatives plus low-readiness, high-stimulus, low-joint-stress, lengthened-biased, shortened-biased and stable machine/cable preferences.",
+  "overrides": []
+}

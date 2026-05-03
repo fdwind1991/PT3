@@ -1,0 +1,18 @@
+{
+  "includeCoreMuscleSeed": true,
+  "additionalMuscles": [
+    {
+      "id": "conditioning-systemic",
+      "name": "Conditioning systemic load",
+      "group": "conditioning",
+      "region": "fullBody",
+      "parentMuscleId": null,
+      "confidence": 0.62,
+      "evidenceGrade": "expertHeuristic",
+      "evidenceTags": ["coachingConsensus", "userPersonalizationNeeded"],
+      "uncertaintyNotes": "Conditioning load is tracked for recovery context; it is not treated as direct hypertrophy stimulus.",
+      "lastReviewedYear": 2026,
+      "needsHumanReview": true
+    }
+  ]
+}

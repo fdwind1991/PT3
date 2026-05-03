@@ -1,0 +1,28 @@
+{
+  "seedVersion": {
+    "version": "2026.05.03-biomechanics-seed",
+    "createdAt": "2026-05-03T00:00:00Z",
+    "schemaVersion": "1.0",
+    "exerciseCount": 0,
+    "muscleCount": 0,
+    "checksum": "generated-from-pt3-core-seed-v1",
+    "notes": "Exercise records are expanded from PT3Core ExerciseSeedData and normalized by ExerciseBiomechanicsSeedKit. Coefficients are conservative priors, not exact measurements."
+  },
+  "includeCoreExerciseSeed": true,
+  "minimumExpectedExerciseCount": 250,
+  "displayNameOverrides": {
+    "exercise-barbell-bench-press": "Barbell bench press",
+    "exercise-incline-dumbbell-bench-press": "Incline dumbbell press",
+    "exercise-cable-lateral-raise": "Cable lateral raise",
+    "exercise-seated-leg-curl": "Seated leg curl",
+    "exercise-romanian-deadlift": "Romanian deadlift"
+  },
+  "aliases": {
+    "exercise-incline-dumbbell-bench-press": ["Incline Dumbbell Press", "Incline DB Press"],
+    "exercise-incline-machine-press": ["Low-Incline Machine Press"],
+    "exercise-chest-supported-dumbbell-row": ["Chest-Supported Row"],
+    "exercise-bayesian-cable-curl": ["Cable Curl Behind Body"],
+    "exercise-back-squat": ["Deep Squat"]
+  },
+  "deprecatedExerciseIds": {}
+}

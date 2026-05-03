@@ -1,0 +1,62 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Xcode user data
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.moved-aside
+DerivedData/
+
+# Build output
+/.build/
+/build/
+/Build/
+/Packages/
+*.swiftpm
+!.swiftpm/
+.swiftpm/configuration/registries.json
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
+
+# Dependency managers if introduced later
+Pods/
+Carthage/Build/
+.symlinks/
+
+# fastlane if introduced later
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+.netrc
+*.p8
+*.p12
+*.mobileprovision
+*.cer
+*.key
+*.pem
+secrets/
+
+# Local data and health exports
+*.sqlite
+*.sqlite3
+*.db
+*.realm
+HealthKit-exports/
+HealthData/
+*.healthdata
+
+# Logs and temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Keep documentation, seed JSON, fixtures and project files tracked.

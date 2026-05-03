@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+jobs:
+  governance:
+    name: Governance checks
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify required docs exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          required=(
+            "AGENTS.md"
+            "README.md"
+            "CHANGELOG.md"
+            "CONTRIBUTING.md"
+            "docs/project/product-vision.md"
+            "docs/architecture/overview.md"
+            "docs/science/evidence-framework.md"
+            "docs/science/evidence-register.md"
+            "docs/development/testing-strategy.md"
+            "docs/adr/ADR-000-template.md"
+          )
+          for file in "${required[@]}"; do
+            test -f "$file" || { echo "Missing required file: $file"; exit 1; }
+          done
+
+      - name: Check for obvious committed secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -RInE "(API_KEY|SECRET|PRIVATE KEY|BEGIN RSA|BEGIN PRIVATE)" -- . \
+            --exclude-dir=.git \
+            --exclude-dir=.build \
+            --exclude=ci.yml; then
+            echo "Potential secret detected. Review before merging."
+            exit 1
+          fi
+
+  swift-package:
+    name: Swift package build
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build package if Package.swift exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f Package.swift ]; then
+            swift build
+          else
+            echo "No Package.swift found; skipping SwiftPM build."
+          fi
+
+      - name: Note test policy
+        shell: bash
+        run: |
+          echo "Full test enforcement will be enabled after baseline test suite is green."
+          echo "No Xcode scheme is referenced until an Xcode project is initialized."
