@@ -35,6 +35,8 @@ For Supabase sync work, run the static/default suite:
 swift test --filter SupabaseSyncKitTests
 ```
 
+This suite includes queue/retry tests, production batch sync unit tests and SwiftData-backed sync persistence tests. Durable persistence coverage should prove queue items, remote mappings and batch runs survive repository recreation.
+
 For server analysis work, run:
 
 ```sh

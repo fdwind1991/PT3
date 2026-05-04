@@ -85,9 +85,9 @@ Successful workout batch sync inserts an `analytics_invalidation_queue` row. Thi
 
 ## Retry Behavior
 
-- Missing config: sync remains disabled.
+- Missing config: queue items are blocked by config.
 - Missing auth: queue items are blocked by auth.
-- Network/5xx errors: retryable pending state.
+- Network/5xx errors: durable `waitingForRetry` state.
 - Validation errors: non-retryable failed state.
 - Duplicate batch response: mark queue items succeeded/idempotent.
 
@@ -99,12 +99,18 @@ The Edge Function and RPC log counts, status, duration and structured error clas
 
 Workout sync consent does not enable HealthKit-derived sync or personalization cloud sync.
 
+## Local Durable State
+
+Returned remote mappings are persisted locally through `RemoteEntityMappingStore`; the app-facing implementation is `SwiftDataRemoteEntityMappingStore`. Batch status is persisted through `SwiftDataSyncBatchRunStore`, and retry/error classes can be retained in `SwiftDataSyncErrorLogStore`.
+
+This local state is separate from workout history. Losing remote connectivity or receiving a retryable server failure keeps local workout data intact and leaves queue items eligible for later retry.
+
 ## Live Status
 
 On 2026-05-04, migrations 000010-000011 were pushed to the linked Supabase project and `sync-workout-batch` was deployed with `--use-api`. `ProductionWorkoutSyncLiveTests` passed against the remote project, proving transaction-backed sync, remote mappings, mutation receipts, analytics invalidation and duplicate-batch idempotency.
 
 ## Limitations
 
-- Durable SwiftData-backed remote mapping persistence remains a follow-up; current mapping storage is protocol-driven and test-backed.
 - The production batch endpoint covers workout sessions, exercises and sets. Other entity types continue through their existing queue/repository paths.
+- Background execution is best effort and requires app capability wiring before it can be relied on in an installed iOS app.
 - Realtime sync and cross-device conflict UI are out of scope for this layer.

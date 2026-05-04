@@ -32,6 +32,7 @@ public enum PT3Tab: String, CaseIterable, Identifiable {
 }
 
 public struct PT3RootView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var environment = PT3AppEnvironment()
     @State private var selectedTab: PT3MainTab = .today
     @State private var activeSheet: PT3RootSheet?
@@ -66,6 +67,15 @@ public struct PT3RootView: View {
                 }
             }
             .presentationDetents([.large])
+        }
+        .task {
+            await environment.recoverSyncOnAppLaunch()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            guard phase == .active else { return }
+            Task {
+                await environment.recoverSyncOnAppResume()
+            }
         }
     }
 

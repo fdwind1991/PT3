@@ -73,3 +73,10 @@ xcrun simctl launch <watch-udid> com.pt3.preview.watchkitapp
 ## Capabilities
 
 HealthKit and WatchConnectivity code paths are present in modules, but production capabilities, Apple team id, provisioning, app groups and workout-processing entitlements are not configured in this placeholder simulator setup. Enable them manually in Xcode when real bundle identifiers and signing are available.
+
+Background sync scheduling code is platform guarded. Before relying on it in a real iOS app, add the permitted task identifiers to the app Info.plist and enable appropriate background modes/capabilities:
+
+- `com.pt3.sync.refresh`
+- `com.pt3.sync.processing`
+
+BackgroundTasks are best effort. The app must still run sync recovery on foreground launch/resume because iOS may delay or skip background execution.

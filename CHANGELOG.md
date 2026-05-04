@@ -38,6 +38,11 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - Production workout batch sync migration/RPC with batch runs, entity mappings, sync error logs, batch entities and analytics invalidation.
 - Real `sync-workout-batch` Edge Function backed by authenticated JWT and transactional RPC processing.
 - Live production workout batch smoke tests for transaction-backed sync, remote mappings, mutation receipts, analytics invalidation and duplicate-batch idempotency.
+- SwiftData-backed sync queue, remote entity mapping, sync batch run and sync error log stores.
+- Sync recovery and orchestration services for app launch/resume queue recovery, retry draining, auth/consent/config gates and foreground/background scheduling.
+- App-shell sync lifecycle hook that forwards launch/resume events to an injectable sync recovery handler without calling Supabase from SwiftUI views.
+- iOS-guarded background sync scheduler boundary with a no-op implementation for unsupported platforms and tests.
+- Durable sync persistence and background scheduling architecture documentation.
 
 ### Changed
 
@@ -49,6 +54,7 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - CI now keeps live server analysis smoke tests manual-only through GitHub Secrets.
 - Workout batch sync now prefers the production Edge Function/RPC path, with direct RLS upsert retained as a development fallback.
 - CI now keeps live production workout batch smoke tests manual-only through GitHub Secrets.
+- Retryable queue failures now move into `waitingForRetry` with persisted `nextAttemptAt`, while non-retryable validation failures remain failed.
 
 ### Fixed
 

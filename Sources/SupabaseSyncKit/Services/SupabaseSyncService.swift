@@ -34,6 +34,7 @@ public struct SupabaseSyncService: Sendable {
         for item in pending {
             let decision = consentService.decision(for: item, consent: consent)
             guard decision.allowed else {
+                await queueService.markBlockedByConsent(item, reason: decision.reason ?? "Sync consent required.", now: now)
                 results.append(SyncQueueMutationResult(item: item, blockedReason: decision.reason))
                 continue
             }
@@ -48,7 +49,7 @@ public struct SupabaseSyncService: Sendable {
                 await queueService.markBlockedByAuth(item, reason: "Supabase user is not authenticated.", now: now)
                 results.append(SyncQueueMutationResult(item: item, blockedReason: "Supabase user is not authenticated."))
             case .offlineOnly, .syncDisabled:
-                await queueService.markBlockedByAuth(item, reason: "Remote sync is disabled.", now: now)
+                await queueService.markBlockedByConfig(item, reason: "Remote sync is disabled.", now: now)
                 results.append(SyncQueueMutationResult(item: item, blockedReason: "Remote sync is disabled."))
             case .error(let message):
                 await queueService.markBlockedByAuth(item, reason: message, now: now)
@@ -97,6 +98,7 @@ public struct SupabaseSyncService: Sendable {
         for item in batchItems {
             let decision = consentService.decision(for: item, consent: consent)
             guard decision.allowed else {
+                await queueService.markBlockedByConsent(item, reason: decision.reason ?? "Sync consent required.", now: now)
                 results.append(SyncQueueMutationResult(item: item, blockedReason: decision.reason))
                 continue
             }
@@ -121,7 +123,7 @@ public struct SupabaseSyncService: Sendable {
             return results
         case .offlineOnly, .syncDisabled:
             for item in readyItems {
-                await queueService.markBlockedByAuth(item, reason: "Remote sync is disabled.", now: now)
+                await queueService.markBlockedByConfig(item, reason: "Remote sync is disabled.", now: now)
                 results.append(SyncQueueMutationResult(item: item, blockedReason: "Remote sync is disabled."))
             }
             return results

@@ -98,6 +98,18 @@ final class PT3AppUITests: XCTestCase {
         XCTAssertEqual(state.interferenceRisk, "Laag")
     }
 
+    func testAppEnvironmentForwardsSyncLifecycleRecovery() async {
+        let lifecycle = RecordingSyncLifecycleHandler()
+        let environment = PT3AppEnvironment(syncLifecycleHandler: lifecycle)
+
+        await environment.recoverSyncOnAppLaunch()
+        await environment.recoverSyncOnAppResume()
+
+        let counts = await lifecycle.counts()
+        XCTAssertEqual(counts.launch, 1)
+        XCTAssertEqual(counts.resume, 1)
+    }
+
     private func readiness(score: Double) -> ReadinessResult {
         ReadinessResult(
             score: score,
@@ -111,5 +123,22 @@ final class PT3AppUITests: XCTestCase {
                 )
             ]
         )
+    }
+}
+
+private actor RecordingSyncLifecycleHandler: PT3SyncLifecycleHandling {
+    private var launchCount = 0
+    private var resumeCount = 0
+
+    func recoverOnAppLaunch() async {
+        launchCount += 1
+    }
+
+    func recoverOnAppResume() async {
+        resumeCount += 1
+    }
+
+    func counts() -> (launch: Int, resume: Int) {
+        (launchCount, resumeCount)
     }
 }

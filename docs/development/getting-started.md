@@ -17,6 +17,8 @@ For Supabase sync work:
 swift test --filter SupabaseSyncKitTests
 ```
 
+This includes durable SwiftData sync persistence tests for queue items, remote mappings, batch runs, retry state, recovery and orchestrator behavior.
+
 Live Supabase smoke tests are skipped by default. To run them, source ignored local env values first:
 
 ```sh
@@ -66,6 +68,8 @@ The iOS app uses bundle id `com.pt3.preview`. The watchOS scheme builds a native
 Supabase is optional for local development. Copy `Config/Supabase.xcconfig.example` to an ignored local config only when testing remote sync. The package and app must build and run without Supabase config.
 
 Backend setup is documented in `docs/development/supabase-setup.md`; secret handling is documented in `docs/development/secrets-and-env.md`.
+
+Durable sync persistence is documented in `docs/architecture/sync-persistence.md`. Background scheduling is documented in `docs/architecture/background-sync-scheduling.md`; iOS background tasks are best effort and require real capability wiring before production distribution.
 
 ## Remote Git
 

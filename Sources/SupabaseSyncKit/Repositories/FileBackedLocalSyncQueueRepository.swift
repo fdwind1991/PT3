@@ -28,7 +28,7 @@ public actor FileBackedLocalSyncQueueRepository: LocalSyncQueueRepository {
 
     public func pending(now: Date) async -> [SyncQueueItem] {
         uniqueByIdempotency(itemsById.values)
-            .filter { $0.status == .pending && $0.nextAttemptAt <= now }
+            .filter { ($0.status == .pending || $0.status == .waitingForRetry) && $0.nextAttemptAt <= now }
             .sorted { lhs, rhs in
                 if lhs.priority != rhs.priority { return lhs.priority > rhs.priority }
                 return lhs.createdAt < rhs.createdAt
@@ -37,6 +37,13 @@ public actor FileBackedLocalSyncQueueRepository: LocalSyncQueueRepository {
 
     public func allItems() async -> [SyncQueueItem] {
         Array(itemsById.values).sorted { $0.createdAt < $1.createdAt }
+    }
+
+    public func deleteItems(ids: [EntityID]) async {
+        for id in ids {
+            itemsById.removeValue(forKey: id)
+        }
+        persist()
     }
 
     private func persist() {

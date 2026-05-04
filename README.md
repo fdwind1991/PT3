@@ -29,7 +29,7 @@ PPL x2 is the bootstrap template for early data collection. The long-term produc
 - `Sources/ExerciseBiomechanicsSeedKit`: exercise, biomechanics and stimulus seed database.
 - `Sources/AdaptiveTrainingOS`: daily adaptive training, cardio, interference and response modeling.
 - `Sources/PersonalizedLearningKit`: local-first personalization and guarded learning models.
-- `Sources/SupabaseSyncKit`: optional async Supabase sync queue, production workout batch sync, consent gates, DTO mappers, retry/backoff and conflict resolution.
+- `Sources/SupabaseSyncKit`: optional async Supabase sync queue, durable SwiftData sync-state persistence, production workout batch sync, consent gates, DTO mappers, retry/backoff, background scheduling boundaries and conflict resolution.
 - `Sources/ServerAnalysisKit`: Swift wrappers and rule-based validators for backend analysis, audit and Edge Function calls.
 - `Sources/PT3HealthKitIntegration`: privacy-first HealthKit adapters.
 - `Sources/PT3WatchApp`: compact watch logging and connectivity.
@@ -92,6 +92,8 @@ The default GitHub Actions workflow runs governance checks, committed-whitespace
 - Product docs: [docs/project](docs/project)
 - Architecture docs: [docs/architecture](docs/architecture)
 - Production workout batch sync: [docs/architecture/production-workout-batch-sync.md](docs/architecture/production-workout-batch-sync.md)
+- Durable sync persistence: [docs/architecture/sync-persistence.md](docs/architecture/sync-persistence.md)
+- Background sync scheduling: [docs/architecture/background-sync-scheduling.md](docs/architecture/background-sync-scheduling.md)
 - Science docs: [docs/science](docs/science)
 - Development workflow: [docs/development](docs/development)
 - Agent workflow and logs: [docs/agents](docs/agents)
@@ -109,7 +111,7 @@ Supabase sync is optional and disabled when config is missing. The app uses only
 
 Live Supabase smoke tests require local ignored environment values for `PT3_TEST_SUPABASE_EMAIL` and `PT3_TEST_SUPABASE_PASSWORD`. A second test user can be added through `PT3_TEST_SUPABASE_EMAIL_2` and `PT3_TEST_SUPABASE_PASSWORD_2` for cross-user RLS validation.
 
-As of 2026-05-04, the linked Supabase project has migrations 000001-000011 applied on both local and remote. `SupabaseLiveSmokeTests` passes against the remote database, covering Auth sign-in, unauthenticated RLS denial, own-row RLS, optional cross-user RLS when both users are configured, workout batch sync and duplicate-batch idempotency. `ProductionWorkoutSyncLiveTests` passes against the deployed `sync-workout-batch` Edge Function, proving transaction-backed batch processing, remote ID mappings, sync batch logs, mutation receipts, analytics invalidation and duplicate-batch idempotency. `ServerAnalysisLiveSmokeTests` passes against deployed analysis Edge Functions for data quality scanning, server recompute, recommendation audit and outcome labeling.
+As of 2026-05-04, the linked Supabase project has migrations 000001-000011 applied on both local and remote. `SupabaseLiveSmokeTests` passes against the remote database, covering Auth sign-in, unauthenticated RLS denial, own-row RLS, optional cross-user RLS when both users are configured, workout batch sync and duplicate-batch idempotency. `ProductionWorkoutSyncLiveTests` passes against the deployed `sync-workout-batch` Edge Function, proving transaction-backed batch processing, remote ID mappings, sync batch logs, mutation receipts, analytics invalidation and duplicate-batch idempotency. `ServerAnalysisLiveSmokeTests` passes against deployed analysis Edge Functions for data quality scanning, server recompute, recommendation audit and outcome labeling. Local sync state now has SwiftData-backed queue, remote mapping, batch run and error log stores so pending sync can survive app restarts while workout logging remains local-first.
 
 ## Project Status
 

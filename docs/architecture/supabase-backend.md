@@ -57,7 +57,7 @@ As of 2026-05-04, Supabase CLI `2.95.4` is installed and the repository is linke
 
 `SUPABASE_ENABLE_SYNC` parsing accepts only trimmed/quoted `true` or `false` values and disables sync safely for invalid values. The ignored local `.env.local` file has been rewritten into shell-safe assignments and sources successfully without printing values.
 
-`SupabaseLiveSmokeTests` now passes against the linked remote database. The live proof covers Supabase Auth sign-in, unauthenticated RLS denial, authenticated own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency. `ProductionWorkoutSyncLiveTests` passes against the deployed production batch function. No service-role key is used for these checks.
+`SupabaseLiveSmokeTests` now passes against the linked remote database. The live proof covers Supabase Auth sign-in, unauthenticated RLS denial, authenticated own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency. `ProductionWorkoutSyncLiveTests` passes against the deployed production batch function when `PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true` is set. No service-role key is used for these checks.
 
 In CI, live Supabase smoke tests, live server analysis smoke tests and live production workout batch smoke tests must remain manual-only through `workflow_dispatch` and GitHub Secrets. Default push and pull request CI runs static migration/RLS validation and package tests without backend credentials.
 
@@ -97,6 +97,7 @@ Analysis Edge Functions are deployed for:
 
 - No production Supabase project URL/key is committed.
 - No service-role code path is implemented in app code.
-- Batch sync is live for workout sessions, workout exercises and workout sets. SwiftData-backed durable remote mapping persistence is still a follow-up; current mapping storage is protocol-driven and test-backed.
+- Batch sync is live for workout sessions, workout exercises and workout sets. SwiftData-backed local queue, mapping, batch run and error log stores are available for app-side durable sync state.
+- Background sync scheduling is app-side and best effort; production iOS capability/identifier wiring still needs a real app-signing pass.
 - Realtime subscriptions are out of scope for the initial sync layer.
 - Authenticated live smoke tests require valid confirmed Supabase Auth test users in ignored local env.

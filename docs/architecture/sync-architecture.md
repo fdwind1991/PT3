@@ -29,6 +29,9 @@ HealthKit data must not be synced unless the user explicitly enables it.
 - `WorkoutLoggingService` can be initialized with persistence observers so session, exercise, set and finish writes queue sync work from the concrete workout logging lifecycle while preserving local-first behavior.
 - `SUPABASE_ENABLE_SYNC` accepts only `true` or `false` after trimming whitespace and surrounding quotes. Invalid values disable sync safely and produce only non-secret diagnostic messages.
 - Finished workout batches use the production `sync-workout-batch` Edge Function and transactional `pt3_sync_workout_batch` RPC as the preferred remote path.
+- SwiftData-backed queue, remote mapping, sync batch run and sync error log stores are available for durable app sync state. The file-backed repository remains useful for package-level tests and non-app contexts.
+- `SyncRecoveryService` resets stale in-flight items on app launch/resume, coalesces duplicate queue items and schedules safe foreground/background sync attempts when config, auth and consent allow it.
+- `SyncOrchestrator` drains batchable workout items, persists remote mappings, stores batch runs and classifies retryable, auth, config and consent states without blocking local workout writes.
 
 ## Tables Synced
 
@@ -49,6 +52,25 @@ HealthKit data must not be synced unless the user explicitly enables it.
 Client-generated IDs define identity. Newer `updated_at` wins for simple fields, newer `deleted_at` wins for soft deletes, and child workout sets merge by client-generated ID. A remote response that omits a local set must never delete that completed set.
 
 See `docs/architecture/async-workout-sync.md` and `docs/architecture/supabase-backend.md`.
+
+## Durable App Sync State
+
+SwiftData persistence covers local sync state that must survive app restart:
+
+- `PersistentSyncQueueItem`
+- `PersistentRemoteEntityMapping`
+- `PersistentSyncBatchRun`
+- `PersistentSyncErrorLog`
+
+Queue items store only consent-approved sync payloads. They do not store tokens, passwords, service-role keys or raw HealthKit samples. Retry state is durable through `attemptCount`, `nextAttemptAt`, `retryable`, `lastErrorCode` and `lastErrorMessage`.
+
+Remote mappings are keyed by user, entity type and client-generated ID so a duplicate batch can map back to the same remote rows after restart. See `docs/architecture/sync-persistence.md`.
+
+## Background Scheduling
+
+Background sync is best effort. iOS may delay or skip background refresh/processing tasks, so PT 3.0 also runs foreground recovery on launch and resume. The scheduler is platform guarded: iOS can use `BGTaskScheduler`, while macOS preview, watchOS and tests can use the no-op scheduler.
+
+See `docs/architecture/background-sync-scheduling.md`.
 
 ## Server Analysis Layer
 

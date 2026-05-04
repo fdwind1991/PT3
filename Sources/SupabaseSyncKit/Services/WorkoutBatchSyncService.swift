@@ -34,6 +34,49 @@ public struct WorkoutBatchSyncService: Sendable {
         )
     }
 
+    public func buildBatchPayload(
+        from queueItems: [SyncQueueItem],
+        sessionClientId: EntityID,
+        deviceId: String? = nil,
+        sentAt: Date = Date()
+    ) throws -> WorkoutBatchSyncPayload {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+
+        guard let sessionItem = queueItems.first(where: { $0.entityType == .workoutSession && $0.entityClientId == sessionClientId }),
+              let session = try? decoder.decode(SupabaseWorkoutSessionDTO.self, from: sessionItem.payloadJSON)
+        else {
+            throw SupabaseSyncError.remoteValidationFailed("missing_session_payload")
+        }
+
+        let exercises = queueItems
+            .filter { $0.entityType == .workoutExercise && $0.sessionClientId == sessionClientId }
+            .compactMap { try? decoder.decode(SupabaseWorkoutExerciseDTO.self, from: $0.payloadJSON) }
+            .sorted { $0.exerciseOrder < $1.exerciseOrder }
+        let exerciseIds = Set(exercises.map(\.clientGeneratedId))
+        let sets = queueItems
+            .filter { $0.entityType == .workoutSet }
+            .compactMap { try? decoder.decode(SupabaseWorkoutSetDTO.self, from: $0.payloadJSON) }
+            .filter { exerciseIds.contains($0.workoutExerciseClientId) }
+            .sorted {
+                if $0.workoutExerciseClientId != $1.workoutExerciseClientId {
+                    return $0.workoutExerciseClientId < $1.workoutExerciseClientId
+                }
+                return $0.setNumber < $1.setNumber
+            }
+
+        let batchId = sessionItem.batchId ?? UUID().uuidString
+        return WorkoutBatchSyncPayload(
+            batchId: batchId,
+            idempotencyKey: "\(session.userId):workoutBatch:\(session.clientGeneratedId):upsert",
+            deviceId: deviceId,
+            sentAt: sentAt,
+            session: session,
+            exercises: exercises,
+            sets: sets
+        )
+    }
+
     public func sync(session: WorkoutSession, authState: AuthSyncState, consent: SyncConsentState) async throws -> RemoteUpsertResult {
         try await sync(
             session: session,
@@ -86,7 +129,7 @@ public struct WorkoutBatchSyncService: Sendable {
             throw SupabaseSyncError.consentRequired("Workout sync is disabled.")
         }
         let response = try await remoteRepository.syncWorkoutBatch(payload, authState: authState, route: route)
-        try await persistRemoteMappings(from: response)
+        try await persistRemoteMappings(from: response, userId: payload.session.userId, batchId: response.batchId ?? payload.batchId)
         return response
     }
 
@@ -109,5 +152,10 @@ public struct WorkoutBatchSyncService: Sendable {
     public func persistRemoteMappings(from response: WorkoutBatchSyncResponse) async throws {
         guard let mappingStore else { return }
         await mappingStore.upsert(response.remoteMappings)
+    }
+
+    public func persistRemoteMappings(from response: WorkoutBatchSyncResponse, userId: EntityID, batchId: EntityID?, now: Date = Date()) async throws {
+        guard let mappingStore else { return }
+        await mappingStore.upsert(response.remoteMappings, userId: userId, batchId: batchId, now: now)
     }
 }

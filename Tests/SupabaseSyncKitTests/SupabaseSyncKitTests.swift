@@ -189,7 +189,7 @@ final class SupabaseSyncKitTests: XCTestCase {
         await queue.markFailed(result.item, error: SupabaseSyncError.networkUnavailable, now: now)
         let firstFailureItem = await repository.item(id: result.item.id)
         let firstFailure = try XCTUnwrap(firstFailureItem)
-        XCTAssertEqual(firstFailure.status, .pending)
+        XCTAssertEqual(firstFailure.status, .waitingForRetry)
         XCTAssertEqual(firstFailure.attemptCount, 1)
         XCTAssertEqual(firstFailure.nextAttemptAt, now.addingTimeInterval(10))
 
@@ -320,7 +320,7 @@ final class SupabaseSyncKitTests: XCTestCase {
 
         let storedItems = await repository.allItems()
         let stored = try XCTUnwrap(storedItems.first)
-        XCTAssertEqual(stored.status, .pending)
+        XCTAssertEqual(stored.status, .waitingForRetry)
         XCTAssertEqual(stored.attemptCount, 1)
         XCTAssertGreaterThan(stored.nextAttemptAt, now)
     }
@@ -372,7 +372,7 @@ final class SupabaseSyncKitTests: XCTestCase {
 
         let storedItem = await repository.item(id: result.item.id)
         let stored = try XCTUnwrap(storedItem)
-        XCTAssertEqual(stored.status, .pending)
+        XCTAssertEqual(stored.status, .waitingForRetry)
         XCTAssertEqual(stored.attemptCount, 1)
         let immediatelyPending = await queue.pendingItems(now: now)
         XCTAssertFalse(immediatelyPending.contains(where: { $0.id == stored.id }))

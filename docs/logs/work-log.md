@@ -4,6 +4,54 @@
 
 ### Summary
 
+- Added SwiftData-backed durable sync persistence for queue items, remote entity mappings, sync batch runs and sync error logs.
+- Added launch/resume recovery to reset stale in-flight queue items, coalesce duplicates and gate foreground/background sync by config, auth and consent.
+- Added an app-shell lifecycle hook so launch/resume can call an injected sync recovery handler without direct Supabase calls in SwiftUI views.
+- Added a sync orchestrator for production workout batch draining, remote mapping persistence, durable retry/backoff status and non-blocking failure classification.
+- Added platform-guarded background sync scheduling with a no-op scheduler for unsupported platforms.
+
+### Files changed
+
+- `Sources/SupabaseSyncKit/Domain/**`
+- `Sources/SupabaseSyncKit/Persistence/**`
+- `Sources/SupabaseSyncKit/Repositories/**`
+- `Sources/SupabaseSyncKit/Services/**`
+- `Sources/PT3AppUI/AppShell/**`
+- `Tests/SupabaseSyncKitTests/**`
+- `Tests/PT3AppUITests/**`
+- Sync, security, environment, testing and architecture documentation.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `swift test --filter SupabaseSyncKitTests`
+- `swift test --filter PT3CoreTests`
+- `swift test --filter PT3AppUITests`
+- `set -a; source .env.local; set +a; swift test --filter SupabaseLiveSmokeTests`
+- `set -a; source .env.local; set +a; PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true swift test --filter ProductionWorkoutSyncLiveTests`
+- `xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath /tmp/pt3-codex-derived build`
+- `xcodebuild -project PT3.xcodeproj -scheme PT3WatchApp -configuration Debug -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' -derivedDataPath /tmp/pt3-codex-derived build`
+- `supabase migration list`
+- `supabase db push --dry-run`
+
+### Decisions made
+
+- Persist sync coordination state in SwiftData, not tokens or raw HealthKit samples.
+- Keep background sync best-effort and secondary to foreground launch/resume recovery.
+- Use `waitingForRetry` for retryable remote failures so retry windows survive app restart.
+- Avoid Xcode entitlement/capability edits until real bundle identifiers and signing are ready.
+
+### Risks / follow-up
+
+- Production iOS BackgroundTasks still need Info.plist/capability wiring in a later signing-focused step.
+- Production batch sync still covers workout sessions, exercises and sets; other entities keep existing routes.
+- No remote Git push was performed.
+
+## 2026-05-04
+
+### Summary
+
 - Added production workout batch sync with transactional Supabase RPC processing.
 - Replaced the `sync-workout-batch` scaffold with a real authenticated Edge Function that calls `pt3_sync_workout_batch`.
 - Added batch run logs, batch entity rows, remote entity mappings, sync error logs and analytics invalidation after successful workout sync.

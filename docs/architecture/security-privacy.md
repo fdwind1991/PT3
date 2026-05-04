@@ -50,6 +50,8 @@ The app must avoid medical, diagnostic or treatment claims.
 - Live test rows are marked with `pt3_sync_smoke_test` and cleaned up through soft delete.
 - Live Auth diagnostics may report only status/error classes such as `invalid_credentials`; they must not print emails, passwords, keys or tokens.
 - Production workout batch sync logs only batch status, entity counts, duration, retryability and structured error classes. It must not print bearer tokens, publishable keys, full raw workout payloads, HealthKit samples or private workout notes.
+- SwiftData sync persistence stores queue items, remote mappings, batch runs and error summaries only. It must not store tokens, passwords, service-role keys, raw HealthKit samples or unconsented HealthKit-derived payloads.
+- Background sync is gated by the same config, auth and consent checks as foreground sync. Scheduling a background task must not turn on HealthKit-derived sync or personalization cloud sync.
 
 ## Server Analysis Privacy
 

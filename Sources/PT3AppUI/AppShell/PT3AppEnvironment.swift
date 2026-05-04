@@ -22,9 +22,14 @@ public final class PT3AppEnvironment {
     private let plateauDetector = PlateauDetector()
     private let coachService = AdaptiveCoachService()
     private let loggingService = WorkoutLoggingService()
+    private let syncLifecycleHandler: any PT3SyncLifecycleHandling
 
-    public init(seed: ExerciseLibrarySeed = ExerciseSeedData.makeSeed()) {
+    public init(
+        seed: ExerciseLibrarySeed = ExerciseSeedData.makeSeed(),
+        syncLifecycleHandler: any PT3SyncLifecycleHandling = PT3NoOpSyncLifecycleHandler()
+    ) {
         self.seed = seed
+        self.syncLifecycleHandler = syncLifecycleHandler
         let initialProfile = UserProfile(
             name: "Atleet",
             bodyweightKg: 82,
@@ -73,6 +78,14 @@ public final class PT3AppEnvironment {
         privacySettings = PrivacySettings()
         currentSession = nil
         recalculate()
+    }
+
+    public func recoverSyncOnAppLaunch() async {
+        await syncLifecycleHandler.recoverOnAppLaunch()
+    }
+
+    public func recoverSyncOnAppResume() async {
+        await syncLifecycleHandler.recoverOnAppResume()
     }
 
     public var todayDay: WorkoutTemplateDay {

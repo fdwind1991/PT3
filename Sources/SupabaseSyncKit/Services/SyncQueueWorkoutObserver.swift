@@ -28,6 +28,7 @@ public actor SyncQueueWorkoutObserver: WorkoutPersistenceObserver {
             case .finishWorkoutSession(let session):
                 let result = try await queueService.enqueueWorkoutSession(session, consent: consent)
                 await applyAuthGateIfNeeded(to: result.item)
+                await queueService.markBatchReady(sessionClientId: session.syncMetadata.clientGeneratedId, userId: session.userId)
                 batchReadySessionIds.append(session.syncMetadata.clientGeneratedId)
             case .createWorkoutExercise(let exercise, let userId, let sessionClientId),
                  .updateWorkoutExercise(let exercise, let userId, let sessionClientId):

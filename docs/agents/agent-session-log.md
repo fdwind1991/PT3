@@ -1,5 +1,71 @@
 # Agent Session Log
 
+## Session 2026-05-04 — Durable sync persistence and background scheduling
+
+### Goal
+
+- Make sync state app-restart-proof with SwiftData and add safe background scheduling boundaries.
+
+### Inputs read
+
+- `AGENTS.md`
+- Production workout batch sync, async workout sync, sync architecture, security/privacy, Supabase backend, testing, environment and secrets docs.
+- Existing SupabaseSyncKit queue, mapping, batch sync, retry and production live tests.
+
+### Changes made
+
+- Added SwiftData models and repositories for sync queue items, remote entity mappings, sync batch runs and sync error logs.
+- Extended queue models with batch/session IDs, blocked-by-config state, waiting-for-retry state, durable retry metadata and completion timestamps.
+- Added `SyncRecoveryService` for app launch/resume stale in-flight reset, duplicate coalescing and safe sync scheduling decisions.
+- Added `SyncOrchestrator` to drain batchable workout queue items, persist mappings, persist batch runs and classify auth/config/consent/network/validation outcomes.
+- Added platform-guarded `BackgroundSyncScheduler` with an iOS `BGTaskScheduler` boundary and a no-op scheduler for unsupported platforms.
+- Added a `PT3SyncLifecycleHandling` app-shell hook so launch/resume can trigger injected sync recovery without direct Supabase calls from SwiftUI views.
+- Added SwiftData persistence, recovery, scheduler and orchestrator tests.
+- Updated sync persistence, background scheduling, security, testing, risk and work-log documentation.
+
+### Files touched
+
+- `Sources/SupabaseSyncKit/Domain/**`
+- `Sources/SupabaseSyncKit/Persistence/**`
+- `Sources/SupabaseSyncKit/Repositories/**`
+- `Sources/SupabaseSyncKit/Services/**`
+- `Sources/PT3AppUI/AppShell/**`
+- `Tests/SupabaseSyncKitTests/**`
+- `Tests/PT3AppUITests/**`
+- `docs/architecture/sync-persistence.md`
+- `docs/architecture/background-sync-scheduling.md`
+- Sync/security/testing/log documentation.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `swift test --filter SupabaseSyncKitTests`
+- `swift test --filter PT3CoreTests`
+- `swift test --filter PT3AppUITests`
+- `set -a; source .env.local; set +a; swift test --filter SupabaseLiveSmokeTests`
+- `set -a; source .env.local; set +a; PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true swift test --filter ProductionWorkoutSyncLiveTests`
+- `xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -configuration Debug -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath /tmp/pt3-codex-derived build`
+- `xcodebuild -project PT3.xcodeproj -scheme PT3WatchApp -configuration Debug -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' -derivedDataPath /tmp/pt3-codex-derived build`
+- `supabase migration list`
+- `supabase db push --dry-run`
+
+### Decisions
+
+- SwiftData stores sync coordination state only; it does not store secrets, tokens or raw HealthKit samples.
+- Retryable sync failures use durable `waitingForRetry` rather than plain pending status.
+- BackgroundTasks are best effort; foreground launch/resume recovery remains required.
+- No Xcode capability edits were made in this step.
+
+### Issues / risks
+
+- Production BackgroundTasks identifiers/capabilities still need final app signing/capability wiring.
+- `ProductionWorkoutSyncLiveTests` require `PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true` and should be run explicitly when validating the production batch endpoint.
+
+### Next recommended action
+
+- Wire the SwiftData sync repositories into the real iOS app container and add final BackgroundTasks identifiers/capabilities when production bundle IDs are ready.
+
 ## Session 2026-05-04 — Production workout batch sync
 
 ### Goal
