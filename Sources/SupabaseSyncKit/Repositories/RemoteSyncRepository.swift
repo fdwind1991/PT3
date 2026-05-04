@@ -110,6 +110,8 @@ public struct SupabaseRemoteSyncRepository: RemoteSyncRepository {
             throw SupabaseSyncError.tokenExpired
         case .syncDisabled, .offlineOnly:
             throw SupabaseSyncError.syncDisabled
+        case .restoring:
+            throw SupabaseSyncError.unauthenticated
         case .unauthenticated:
             throw SupabaseSyncError.unauthenticated
         case .error(let message):

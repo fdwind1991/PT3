@@ -261,6 +261,7 @@ public struct SyncOrchestrator: Sendable {
         switch authState {
         case .tokenExpired: return "Supabase token expired."
         case .syncDisabled, .offlineOnly: return "Remote sync is disabled."
+        case .restoring: return "Supabase session is restoring."
         case .error(let message): return message
         case .unauthenticated: return "Supabase user is not authenticated."
         case .authenticated: return ""

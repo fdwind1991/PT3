@@ -1,6 +1,7 @@
 import XCTest
 @testable import PT3AppUI
 import PT3Core
+import SupabaseSyncKit
 
 @MainActor
 final class PT3AppUITests: XCTestCase {
@@ -110,6 +111,97 @@ final class PT3AppUITests: XCTestCase {
         XCTAssertEqual(counts.resume, 1)
     }
 
+    func testRuntimeEnvironmentMissingSupabaseConfigCreatesDisabledSyncRuntime() async {
+        let runtime = PT3RuntimeEnvironment.makeDefault(
+            appMode: .preview,
+            bundleInfo: [:],
+            processEnvironment: [:],
+            inMemorySyncStore: true
+        )
+
+        XCTAssertFalse(runtime.supabaseConfig.syncEnabled)
+        let authState = await runtime.authService.currentAuthState()
+        XCTAssertEqual(authState, .syncDisabled)
+        let status = await runtime.syncStatusProvider.snapshot(now: Date())
+        XCTAssertFalse(status.syncEnabled)
+        XCTAssertEqual(status.authState, .syncDisabled)
+    }
+
+    func testRuntimeEnvironmentValidConfigCreatesRuntimeWithoutNetworkOnConstruction() async {
+        let runtime = PT3RuntimeEnvironment.makeDefault(
+            appMode: .preview,
+            bundleInfo: [:],
+            processEnvironment: [
+                "SUPABASE_URL": "https://example.supabase.co",
+                "SUPABASE_PUBLISHABLE_KEY": "publishable-redacted",
+                "SUPABASE_ENABLE_SYNC": "true"
+            ],
+            initialConsent: SyncConsentState(workoutSyncEnabled: true),
+            inMemorySyncStore: true
+        )
+
+        XCTAssertTrue(runtime.supabaseConfig.syncEnabled)
+        let authState = await runtime.authService.currentAuthState()
+        XCTAssertEqual(authState, .restoring)
+        XCTAssertEqual(runtime.registerBackgroundTasks(), .unavailable)
+        let environment = runtime.makeAppEnvironment()
+        let status = await environment.syncStatusSnapshot()
+        XCTAssertNotNil(status)
+    }
+
+    func testPreviewRuntimeUsesNoOpSchedulerAndAppWorksWithoutAuth() async {
+        let runtime = PT3RuntimeEnvironment.makePreview()
+        let environment = runtime.makeAppEnvironment()
+
+        await environment.recoverSyncOnAppLaunch()
+        await environment.recoverSyncOnAppResume()
+        let status = await environment.syncStatusSnapshot()
+
+        XCTAssertEqual(status?.authState, .syncDisabled)
+        XCTAssertFalse(status?.backgroundSchedulingAvailable ?? true)
+    }
+
+    func testRuntimeLifecycleMarksQueuedWorkoutBlockedByAuthWithoutBlockingLocalWorkout() async {
+        let runtime = PT3RuntimeEnvironment.makeDefault(
+            appMode: .preview,
+            bundleInfo: [:],
+            processEnvironment: [
+                "SUPABASE_URL": "https://example.supabase.co",
+                "SUPABASE_PUBLISHABLE_KEY": "publishable-redacted",
+                "SUPABASE_ENABLE_SYNC": "true"
+            ],
+            initialConsent: SyncConsentState(workoutSyncEnabled: true),
+            inMemorySyncStore: true
+        )
+        let environment = runtime.makeAppEnvironment()
+
+        environment.startWorkout(day: environment.todayDay)
+        if let exercise = environment.currentSession?.exercises.first {
+            environment.completeSet(workoutExerciseId: exercise.id, loadKg: 100, reps: 8, rir: 2)
+        }
+        environment.finishWorkout()
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        await environment.recoverSyncOnAppLaunch()
+
+        let allItems = await runtime.syncQueueRepository.allItems()
+        let blockedByAuthCount = allItems.filter { $0.status == .blockedByAuth }.count
+        XCTAssertFalse(environment.sessions.isEmpty)
+        XCTAssertGreaterThanOrEqual(blockedByAuthCount, 1)
+    }
+
+    func testXcodeProjectContainsBGTaskIdentifiersAndNoSecrets() throws {
+        let root = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
+        let project = try String(contentsOf: root.appendingPathComponent("PT3.xcodeproj/project.pbxproj"))
+        let info = try String(contentsOf: root.appendingPathComponent("Apps/PT3iOSApp/Info.plist"))
+
+        XCTAssertTrue(project.contains("INFOPLIST_FILE = Apps/PT3iOSApp/Info.plist;"))
+        XCTAssertTrue(info.contains("BGTaskSchedulerPermittedIdentifiers"))
+        XCTAssertTrue(info.contains("com.pt3.sync.refresh"))
+        XCTAssertTrue(info.contains("com.pt3.sync.processing"))
+        XCTAssertFalse(project.contains("SUPABASE_SERVICE_ROLE_KEY"))
+        XCTAssertFalse(project.contains("Supabase.local.xcconfig"))
+    }
+
     private func readiness(score: Double) -> ReadinessResult {
         ReadinessResult(
             score: score,
@@ -130,6 +222,10 @@ private actor RecordingSyncLifecycleHandler: PT3SyncLifecycleHandling {
     private var launchCount = 0
     private var resumeCount = 0
 
+    nonisolated func registerBackgroundTasks() -> BackgroundSyncRegistrationStatus {
+        .unavailable
+    }
+
     func recoverOnAppLaunch() async {
         launchCount += 1
     }
@@ -137,6 +233,12 @@ private actor RecordingSyncLifecycleHandler: PT3SyncLifecycleHandling {
     func recoverOnAppResume() async {
         resumeCount += 1
     }
+
+    func prepareForAppBackground() async {}
+
+    func handleAuthChanged() async {}
+
+    func handleConsentChanged() async {}
 
     func counts() -> (launch: Int, resume: Int) {
         (launchCount, resumeCount)

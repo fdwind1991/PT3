@@ -1,5 +1,62 @@
 # Agent Session Log
 
+## Session 2026-05-04 — Auth sync runtime wiring
+
+### Goal
+
+- Wire concrete Supabase auth/session state, sync runtime, BackgroundTasks identifiers and safe sync observability into the iOS app environment.
+
+### Inputs read
+
+- `AGENTS.md`
+- Sync persistence, background scheduling, production batch sync, async sync, sync architecture, security/privacy, environment, secrets, testing and risk docs.
+- Existing app shell, Supabase config/auth/scheduler/orchestrator and Xcode project settings.
+
+### Changes made
+
+- Added `PT3RuntimeEnvironment` to build the concrete iOS sync runtime while keeping previews and missing-config launches disabled/no-op.
+- Added `SupabaseSessionStore`, Keychain session storage and in-memory test storage.
+- Added `SyncConsentStateStore` and `SyncStatusProvider` with secret-free status snapshots.
+- Wired app launch/resume/background lifecycle to sync recovery, due retries and background scheduling.
+- Wired workout start/set/finish events through the observer-aware logging service without blocking local state updates.
+- Added iOS `Info.plist` with BGTask permitted identifiers.
+- Added runtime, auth/session, status snapshot and Xcode config tests.
+
+### Files touched
+
+- `Apps/PT3iOSApp/**`
+- `PT3.xcodeproj/project.pbxproj`
+- `Package.swift`
+- `Sources/PT3AppUI/AppShell/**`
+- `Sources/PT3Core/WorkoutLogging/WorkoutLoggingService.swift`
+- `Sources/SupabaseSyncKit/Domain/SupabaseSyncModels.swift`
+- `Sources/SupabaseSyncKit/Repositories/RemoteSyncRepository.swift`
+- `Sources/SupabaseSyncKit/Services/**`
+- `Tests/PT3AppUITests/PT3AppUITests.swift`
+- `Tests/SupabaseSyncKitTests/AuthSyncRuntimeTests.swift`
+- Runtime/sync/security/testing/log documentation.
+
+### Tests run
+
+- `swift build`
+- `swift test --filter SupabaseSyncKitTests`
+- `swift test --filter PT3AppUITests`
+
+### Decisions
+
+- No auth UI was built; runtime can restore/publish session state and remain usable without login.
+- Sync observability exposes counts, timestamps, safe auth state and error codes only.
+- iOS app refresh is enabled in Info.plist; BGProcessing is reserved for later capability review.
+
+### Issues / risks
+
+- Full validation and live tests still need to run before commit.
+- User-facing account/consent flow remains future work.
+
+### Next recommended action
+
+- Run full SwiftPM, live Supabase and Xcode validation, then commit if clean.
+
 ## Session 2026-05-04 — Durable sync persistence and background scheduling
 
 ### Goal

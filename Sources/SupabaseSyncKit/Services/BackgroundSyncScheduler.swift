@@ -47,9 +47,23 @@ public enum BackgroundSyncScheduleStatus: Equatable, Sendable {
     case failed(String)
 }
 
+public enum BackgroundSyncRegistrationStatus: Equatable, Sendable {
+    case registered
+    case partiallyRegistered
+    case unavailable
+    case failed(String)
+}
+
 public protocol BackgroundSyncScheduling: Sendable {
+    func registerLaunchHandlers(operation: @escaping @Sendable (SyncDrainReason) async -> Bool) -> BackgroundSyncRegistrationStatus
     func scheduleIfNeeded(context: BackgroundSyncContext, earliestBeginDate: Date?) async -> BackgroundSyncScheduleStatus
     func cancelAll() async
+}
+
+public extension BackgroundSyncScheduling {
+    func registerLaunchHandlers(operation: @escaping @Sendable (SyncDrainReason) async -> Bool) -> BackgroundSyncRegistrationStatus {
+        .unavailable
+    }
 }
 
 public enum BackgroundSyncTaskIdentifiers {
@@ -59,6 +73,10 @@ public enum BackgroundSyncTaskIdentifiers {
 
 public actor NoOpBackgroundSyncScheduler: BackgroundSyncScheduling {
     public init() {}
+
+    public nonisolated func registerLaunchHandlers(operation: @escaping @Sendable (SyncDrainReason) async -> Bool) -> BackgroundSyncRegistrationStatus {
+        .unavailable
+    }
 
     public func scheduleIfNeeded(context: BackgroundSyncContext, earliestBeginDate: Date? = nil) async -> BackgroundSyncScheduleStatus {
         guard context.pendingWorkCount > 0 else { return .skippedNoPendingWork }
@@ -74,9 +92,47 @@ public actor NoOpBackgroundSyncScheduler: BackgroundSyncScheduling {
 @available(iOS 13.0, *)
 public final class IOSBackgroundSyncScheduler: BackgroundSyncScheduling, @unchecked Sendable {
     private let scheduler: BGTaskScheduler
+    private let lock = NSLock()
+    private var didRegister = false
 
     public init(scheduler: BGTaskScheduler = .shared) {
         self.scheduler = scheduler
+    }
+
+    public func registerLaunchHandlers(operation: @escaping @Sendable (SyncDrainReason) async -> Bool) -> BackgroundSyncRegistrationStatus {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !didRegister else { return .registered }
+
+        let refreshRegistered = scheduler.register(forTaskWithIdentifier: BackgroundSyncTaskIdentifiers.refresh, using: nil) { task in
+            guard let task = task as? BGAppRefreshTask else {
+                task.setTaskCompleted(success: false)
+                return
+            }
+            self.handleAppRefreshTask(task) {
+                await operation(.backgroundRefresh)
+            }
+        }
+
+        let processingRegistered = scheduler.register(forTaskWithIdentifier: BackgroundSyncTaskIdentifiers.processing, using: nil) { task in
+            guard let task = task as? BGProcessingTask else {
+                task.setTaskCompleted(success: false)
+                return
+            }
+            self.handleProcessingTask(task) {
+                await operation(.backgroundRefresh)
+            }
+        }
+
+        didRegister = refreshRegistered || processingRegistered
+        switch (refreshRegistered, processingRegistered) {
+        case (true, true):
+            return .registered
+        case (true, false), (false, true):
+            return .partiallyRegistered
+        case (false, false):
+            return .failed("BGTaskScheduler registration failed.")
+        }
     }
 
     public func scheduleIfNeeded(context: BackgroundSyncContext, earliestBeginDate: Date? = nil) async -> BackgroundSyncScheduleStatus {
@@ -100,6 +156,17 @@ public final class IOSBackgroundSyncScheduler: BackgroundSyncScheduling, @unchec
     }
 
     public func handleAppRefreshTask(_ task: BGAppRefreshTask, operation: @escaping @Sendable () async -> Bool) {
+        let work = Task {
+            let success = await operation()
+            task.setTaskCompleted(success: success)
+        }
+        task.expirationHandler = {
+            work.cancel()
+            task.setTaskCompleted(success: false)
+        }
+    }
+
+    public func handleProcessingTask(_ task: BGProcessingTask, operation: @escaping @Sendable () async -> Bool) {
         let work = Task {
             let success = await operation()
             task.setTaskCompleted(success: success)

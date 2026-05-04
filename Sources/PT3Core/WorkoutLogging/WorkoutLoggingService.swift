@@ -142,6 +142,10 @@ public struct WorkoutLoggingService: Sendable {
         return await notify(.createWorkoutSet(set, userId: updated.userId), value: updated)
     }
 
+    public func persistCreatedSet(_ set: WorkoutSet, userId: EntityID) async -> WorkoutPersistenceResult<WorkoutSet> {
+        await notify(.createWorkoutSet(set, userId: userId), value: set)
+    }
+
     public func updateSet(
         _ set: WorkoutSet,
         in session: WorkoutSession
@@ -168,6 +172,10 @@ public struct WorkoutLoggingService: Sendable {
     ) async -> WorkoutPersistenceResult<WorkoutSession> {
         let finished = finish(session: session, endedAt: endedAt)
         return await notify(.finishWorkoutSession(finished), value: finished)
+    }
+
+    public func persistFinishedSession(_ session: WorkoutSession) async -> WorkoutPersistenceResult<WorkoutSession> {
+        await notify(.finishWorkoutSession(session), value: session)
     }
 
     private func notify<Value: Sendable>(

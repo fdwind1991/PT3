@@ -7,6 +7,7 @@ public enum AuthSyncState: Equatable, Sendable {
     case authenticated(userId: EntityID, accessToken: String)
     case tokenExpired
     case syncDisabled
+    case restoring
     case error(String)
 
     public var userId: EntityID? {

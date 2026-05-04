@@ -60,6 +60,8 @@ public actor SyncQueueWorkoutObserver: WorkoutPersistenceObserver {
             await queueService.markBlockedByAuth(item, reason: "Offline-only mode.")
         case .unauthenticated:
             await queueService.markBlockedByAuth(item, reason: "Authentication required.")
+        case .restoring:
+            await queueService.markBlockedByAuth(item, reason: "Session restoring.")
         case .error(let message):
             await queueService.markBlockedByAuth(item, reason: message)
         }

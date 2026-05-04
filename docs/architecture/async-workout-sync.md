@@ -72,6 +72,8 @@ No recovery step deletes local workout sessions, exercises or sets.
 
 The SwiftUI app shell forwards launch and active-resume events to `PT3AppEnvironment` through an injectable sync lifecycle handler. The default handler is no-op, which preserves preview/offline behavior until the concrete app runtime injects a Supabase-backed recovery service.
 
+The iOS app entry now builds that concrete runtime through `PT3RuntimeEnvironment`. Missing config still produces disabled sync mode. Missing auth marks eligible queue work behind auth gates without deleting local workout data.
+
 ## Sync Orchestration
 
 `SyncOrchestrator` coordinates queue draining:

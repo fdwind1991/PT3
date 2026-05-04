@@ -37,6 +37,8 @@ swift test --filter SupabaseSyncKitTests
 
 This suite includes queue/retry tests, production batch sync unit tests and SwiftData-backed sync persistence tests. Durable persistence coverage should prove queue items, remote mappings and batch runs survive repository recreation.
 
+Auth sync runtime tests also live in `SupabaseSyncKitTests`. They cover disabled/missing config, session restore, token expiry, sign-out preserving local queue state and secret-free sync status snapshots.
+
 For server analysis work, run:
 
 ```sh

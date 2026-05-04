@@ -31,6 +31,8 @@ Service-role keys are secrets. They must never be placed in app code, SwiftPM fi
 
 Logs may state that Supabase config is present or missing. Logs must not print key values, auth tokens, HealthKit-derived values, body metrics, workout notes or raw payloads.
 
+Runtime sync status snapshots may show counts, timestamps, safe auth state and error codes only. They must not show access tokens, publishable keys, payload JSON, raw HealthKit samples or test credentials.
+
 ## Live Test Credentials
 
 The following variables are allowed only in ignored local files or shell environment:

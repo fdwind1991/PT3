@@ -7,21 +7,31 @@ public protocol SupabaseAuthStateProviding: Sendable {
 
 public actor SupabaseAuthService: SupabaseAuthStateProviding {
     private var state: AuthSyncState
+    private let sessionStore: SupabaseSessionStore?
 
-    public init(initialState: AuthSyncState = .unauthenticated) {
+    public init(initialState: AuthSyncState = .unauthenticated, sessionStore: SupabaseSessionStore? = nil) {
         self.state = initialState
+        self.sessionStore = sessionStore
     }
 
     public func currentAuthState() async -> AuthSyncState {
-        state
+        if let sessionStore {
+            return await sessionStore.currentAuthState()
+        }
+        return state
     }
 
     public func updateAuthState(_ state: AuthSyncState) async {
+        if let sessionStore {
+            await sessionStore.setAuthStateForTesting(state)
+            return
+        }
         self.state = state
     }
 
     public func currentUserId() async -> EntityID? {
-        state.userId
+        let state = await currentAuthState()
+        return state.userId
     }
 
     public func signInWithEmail(_ email: String, password: String) async throws -> AuthSyncState {
@@ -29,6 +39,10 @@ public actor SupabaseAuthService: SupabaseAuthStateProviding {
     }
 
     public func signOut() async {
+        if let sessionStore {
+            await sessionStore.signOut()
+            return
+        }
         state = .unauthenticated
     }
 }

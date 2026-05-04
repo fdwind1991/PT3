@@ -37,7 +37,15 @@ public struct PT3RootView: View {
     @State private var selectedTab: PT3MainTab = .today
     @State private var activeSheet: PT3RootSheet?
 
-    public init() {}
+    @MainActor
+    public init() {
+        _environment = State(initialValue: PT3AppEnvironment())
+    }
+
+    @MainActor
+    public init(environment: PT3AppEnvironment) {
+        _environment = State(initialValue: environment)
+    }
 
     public var body: some View {
         ZStack {
@@ -72,9 +80,19 @@ public struct PT3RootView: View {
             await environment.recoverSyncOnAppLaunch()
         }
         .onChange(of: scenePhase) { _, phase in
-            guard phase == .active else { return }
-            Task {
-                await environment.recoverSyncOnAppResume()
+            switch phase {
+            case .active:
+                Task {
+                    await environment.recoverSyncOnAppResume()
+                }
+            case .background:
+                Task {
+                    await environment.prepareSyncForAppBackground()
+                }
+            case .inactive:
+                break
+            @unknown default:
+                break
             }
         }
     }
@@ -130,10 +148,20 @@ private enum PT3RootSheet: String, Identifiable {
 }
 
 public struct PT3AppContainerView: View {
-    public init() {}
+    private let environment: PT3AppEnvironment
+
+    @MainActor
+    public init() {
+        self.environment = PT3AppEnvironment()
+    }
+
+    @MainActor
+    public init(environment: PT3AppEnvironment) {
+        self.environment = environment
+    }
 
     public var body: some View {
-        PT3RootView()
+        PT3RootView(environment: environment)
     }
 }
 #endif

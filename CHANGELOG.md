@@ -43,6 +43,9 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - App-shell sync lifecycle hook that forwards launch/resume events to an injectable sync recovery handler without calling Supabase from SwiftUI views.
 - iOS-guarded background sync scheduler boundary with a no-op implementation for unsupported platforms and tests.
 - Durable sync persistence and background scheduling architecture documentation.
+- Concrete PT3 runtime environment wiring for Supabase config, Keychain-backed session state, sync queue stores, orchestrator, lifecycle recovery, workout persistence observer and safe sync status snapshots.
+- iOS Info.plist BackgroundTasks identifiers for `com.pt3.sync.refresh` and `com.pt3.sync.processing`.
+- Auth sync runtime and sync observability architecture documentation.
 
 ### Changed
 
@@ -55,6 +58,7 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - Workout batch sync now prefers the production Edge Function/RPC path, with direct RLS upsert retained as a development fallback.
 - CI now keeps live production workout batch smoke tests manual-only through GitHub Secrets.
 - Retryable queue failures now move into `waitingForRetry` with persisted `nextAttemptAt`, while non-retryable validation failures remain failed.
+- The iOS app entry now constructs the concrete sync runtime when available while previews and missing-config launches remain no-op/disabled.
 
 ### Fixed
 

@@ -69,7 +69,7 @@ Supabase is optional for local development. Copy `Config/Supabase.xcconfig.examp
 
 Backend setup is documented in `docs/development/supabase-setup.md`; secret handling is documented in `docs/development/secrets-and-env.md`.
 
-Durable sync persistence is documented in `docs/architecture/sync-persistence.md`. Background scheduling is documented in `docs/architecture/background-sync-scheduling.md`; iOS background tasks are best effort and require real capability wiring before production distribution.
+Durable sync persistence is documented in `docs/architecture/sync-persistence.md`. Runtime wiring is documented in `docs/architecture/auth-sync-runtime.md`; safe status snapshots are documented in `docs/architecture/sync-observability.md`. Background scheduling is documented in `docs/architecture/background-sync-scheduling.md`; iOS background tasks are best effort and foreground launch/resume recovery remains required.
 
 ## Remote Git
 

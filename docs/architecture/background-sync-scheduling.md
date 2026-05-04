@@ -25,7 +25,7 @@ Reserved identifiers:
 - `com.pt3.sync.refresh`
 - `com.pt3.sync.processing`
 
-The Swift boundary exists now, but a production iOS app still needs Info.plist and capability wiring before the system can run these tasks reliably.
+The iOS app Info.plist includes both permitted identifiers. The current committed config enables the app refresh background mode; processing remains reserved for future production capability review.
 
 ## Expected Behavior
 
@@ -48,3 +48,5 @@ Unit tests should verify:
 - no-op platforms return explicit skipped statuses
 
 Live Supabase tests prove the remote batch path. They do not prove iOS background execution because that is controlled by the operating system scheduler.
+
+Static tests verify that the iOS target references `Apps/PT3iOSApp/Info.plist` and that the permitted identifiers are present without local config or secrets in the Xcode project.

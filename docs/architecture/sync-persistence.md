@@ -62,6 +62,8 @@ Recovery never deletes local workout sessions, exercises or sets.
 
 `PT3AppEnvironment` exposes launch/resume recovery hooks through an injectable `PT3SyncLifecycleHandling` boundary. The default app shell uses a no-op handler unless a concrete sync runtime is injected, so previews and offline app launches remain safe.
 
+The iOS app now injects a concrete `PT3RuntimeEnvironment` at launch. That runtime wires SwiftData-backed sync stores, session state, consent state, the queue observer and the orchestrator into the app environment. Missing Supabase config still creates disabled sync mode rather than a crash.
+
 ## Sync Orchestration
 
 `SyncOrchestrator` drains the durable queue through service protocols:
@@ -75,6 +77,8 @@ Recovery never deletes local workout sessions, exercises or sets.
 - successful batch: persist mappings and mark work `succeeded`
 
 Workout logging remains non-blocking because the orchestrator runs after local writes.
+
+The app environment records workout starts, set completions and finished sessions locally first, then emits persistence events asynchronously through `WorkoutLoggingService`. If auth, config or consent gates block sync, local workout state remains intact and queue state records the reason.
 
 ## Limitations
 

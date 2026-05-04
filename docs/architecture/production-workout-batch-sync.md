@@ -105,6 +105,10 @@ Returned remote mappings are persisted locally through `RemoteEntityMappingStore
 
 This local state is separate from workout history. Losing remote connectivity or receiving a retryable server failure keeps local workout data intact and leaves queue items eligible for later retry.
 
+## App Runtime Wiring
+
+The iOS app runtime constructs the production batch-sync path through `PT3RuntimeEnvironment`. Workout start, set completion and finish events are emitted asynchronously after local state changes. `SyncOrchestrator` groups finished workout queue items by session client ID and classifies missing config, missing auth and missing consent locally without blocking workout logging.
+
 ## Live Status
 
 On 2026-05-04, migrations 000010-000011 were pushed to the linked Supabase project and `sync-workout-batch` was deployed with `--use-api`. `ProductionWorkoutSyncLiveTests` passed against the remote project, proving transaction-backed sync, remote mappings, mutation receipts, analytics invalidation and duplicate-batch idempotency.
@@ -112,5 +116,5 @@ On 2026-05-04, migrations 000010-000011 were pushed to the linked Supabase proje
 ## Limitations
 
 - The production batch endpoint covers workout sessions, exercises and sets. Other entity types continue through their existing queue/repository paths.
-- Background execution is best effort and requires app capability wiring before it can be relied on in an installed iOS app.
+- Background execution is best effort; the iOS target now has permitted task identifiers, but foreground launch/resume recovery remains required.
 - Realtime sync and cross-device conflict UI are out of scope for this layer.

@@ -2,6 +2,7 @@
 import Foundation
 import Observation
 import PT3Core
+import SupabaseSyncKit
 
 @MainActor
 @Observable
@@ -21,15 +22,20 @@ public final class PT3AppEnvironment {
     private let analyticsService = MuscleAnalyticsService()
     private let plateauDetector = PlateauDetector()
     private let coachService = AdaptiveCoachService()
-    private let loggingService = WorkoutLoggingService()
+    public let syncStatusProvider: (any SyncStatusProviding)?
+    private let loggingService: WorkoutLoggingService
     private let syncLifecycleHandler: any PT3SyncLifecycleHandling
 
     public init(
         seed: ExerciseLibrarySeed = ExerciseSeedData.makeSeed(),
-        syncLifecycleHandler: any PT3SyncLifecycleHandling = PT3NoOpSyncLifecycleHandler()
+        syncLifecycleHandler: any PT3SyncLifecycleHandling = PT3NoOpSyncLifecycleHandler(),
+        syncStatusProvider: (any SyncStatusProviding)? = nil,
+        loggingService: WorkoutLoggingService = WorkoutLoggingService()
     ) {
         self.seed = seed
         self.syncLifecycleHandler = syncLifecycleHandler
+        self.syncStatusProvider = syncStatusProvider
+        self.loggingService = loggingService
         let initialProfile = UserProfile(
             name: "Atleet",
             bodyweightKg: 82,
@@ -88,6 +94,14 @@ public final class PT3AppEnvironment {
         await syncLifecycleHandler.recoverOnAppResume()
     }
 
+    public func prepareSyncForAppBackground() async {
+        await syncLifecycleHandler.prepareForAppBackground()
+    }
+
+    public func syncStatusSnapshot() async -> SyncStatusSnapshot? {
+        await syncStatusProvider?.snapshot(now: Date())
+    }
+
     public var todayDay: WorkoutTemplateDay {
         let weekday = Calendar.current.component(.weekday, from: Date())
         let order = weekday == 1 ? 0 : weekday - 1
@@ -103,7 +117,11 @@ public final class PT3AppEnvironment {
 
     public func startWorkout(day: WorkoutTemplateDay? = nil) {
         let templateDay = day ?? todayDay
-        currentSession = PPLABTemplateGenerator().makeSession(from: templateDay, userId: profile.id)
+        let session = PPLABTemplateGenerator().makeSession(from: templateDay, userId: profile.id)
+        currentSession = session
+        Task { [loggingService] in
+            _ = await loggingService.create(session: session)
+        }
     }
 
     public func completeSet(
@@ -129,7 +147,7 @@ public final class PT3AppEnvironment {
             readinessScore: readiness.score
         )).seconds
 
-        currentSession = loggingService.completeSet(
+        let updatedSession = loggingService.completeSet(
             in: session,
             input: SetCompletionInput(
                 workoutExerciseId: workoutExerciseId,
@@ -146,6 +164,15 @@ public final class PT3AppEnvironment {
             ),
             restSeconds: rest
         )
+        currentSession = updatedSession
+        if let createdSet = updatedSession.exercises
+            .first(where: { $0.id == workoutExerciseId })?
+            .actualSets
+            .last(where: { $0.setNumber == setNumber }) {
+            Task { [loggingService, userId = updatedSession.userId] in
+                _ = await loggingService.persistCreatedSet(createdSet, userId: userId)
+            }
+        }
     }
 
     public func finishWorkout() {
@@ -154,6 +181,9 @@ public final class PT3AppEnvironment {
         sessions.append(finished)
         self.currentSession = nil
         recalculate()
+        Task { [loggingService] in
+            _ = await loggingService.persistFinishedSession(finished)
+        }
     }
 
     @discardableResult

@@ -32,6 +32,8 @@ HealthKit data must not be synced unless the user explicitly enables it.
 - SwiftData-backed queue, remote mapping, sync batch run and sync error log stores are available for durable app sync state. The file-backed repository remains useful for package-level tests and non-app contexts.
 - `SyncRecoveryService` resets stale in-flight items on app launch/resume, coalesces duplicate queue items and schedules safe foreground/background sync attempts when config, auth and consent allow it.
 - `SyncOrchestrator` drains batchable workout items, persists remote mappings, stores batch runs and classifies retryable, auth, config and consent states without blocking local workout writes.
+- `PT3RuntimeEnvironment` now wires config, Keychain-backed session state, consent state, SwiftData sync stores, queue observation, lifecycle recovery and safe status snapshots into the iOS app environment.
+- `SyncStatusProvider` exposes only counts, timestamps, safe auth state and error codes for future debug/settings visibility.
 
 ## Tables Synced
 
@@ -71,6 +73,10 @@ Remote mappings are keyed by user, entity type and client-generated ID so a dupl
 Background sync is best effort. iOS may delay or skip background refresh/processing tasks, so PT 3.0 also runs foreground recovery on launch and resume. The scheduler is platform guarded: iOS can use `BGTaskScheduler`, while macOS preview, watchOS and tests can use the no-op scheduler.
 
 See `docs/architecture/background-sync-scheduling.md`.
+
+## Auth Runtime and Observability
+
+The app runtime restores Supabase session state on launch/resume and keeps the app usable without config or login. Auth tokens are kept behind session storage and are never exposed through sync status snapshots. See `docs/architecture/auth-sync-runtime.md` and `docs/architecture/sync-observability.md`.
 
 ## Server Analysis Layer
 

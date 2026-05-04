@@ -51,6 +51,9 @@ public struct SupabaseSyncService: Sendable {
             case .offlineOnly, .syncDisabled:
                 await queueService.markBlockedByConfig(item, reason: "Remote sync is disabled.", now: now)
                 results.append(SyncQueueMutationResult(item: item, blockedReason: "Remote sync is disabled."))
+            case .restoring:
+                await queueService.markBlockedByAuth(item, reason: "Supabase session is restoring.", now: now)
+                results.append(SyncQueueMutationResult(item: item, blockedReason: "Supabase session is restoring."))
             case .error(let message):
                 await queueService.markBlockedByAuth(item, reason: message, now: now)
                 results.append(SyncQueueMutationResult(item: item, blockedReason: message))
@@ -125,6 +128,12 @@ public struct SupabaseSyncService: Sendable {
             for item in readyItems {
                 await queueService.markBlockedByConfig(item, reason: "Remote sync is disabled.", now: now)
                 results.append(SyncQueueMutationResult(item: item, blockedReason: "Remote sync is disabled."))
+            }
+            return results
+        case .restoring:
+            for item in readyItems {
+                await queueService.markBlockedByAuth(item, reason: "Supabase session is restoring.", now: now)
+                results.append(SyncQueueMutationResult(item: item, blockedReason: "Supabase session is restoring."))
             }
             return results
         case .error(let message):

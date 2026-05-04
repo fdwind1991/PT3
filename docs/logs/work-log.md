@@ -4,6 +4,47 @@
 
 ### Summary
 
+- Wired `PT3RuntimeEnvironment` into the iOS app entry so the app can construct concrete Supabase config, session, queue, orchestrator, status and lifecycle services.
+- Added Keychain-backed Supabase session storage with in-memory test storage and safe auth states.
+- Added `SyncStatusProvider` for secret-free sync observability.
+- Connected app launch/resume/background lifecycle to sync recovery, retry draining and background scheduling.
+- Added iOS BGTask permitted identifiers in `Apps/PT3iOSApp/Info.plist`.
+- Kept previews, missing-config launches and watchOS on safe no-op/disabled behavior.
+
+### Files changed
+
+- `Apps/PT3iOSApp/PT3iOSApp.swift`
+- `Apps/PT3iOSApp/Info.plist`
+- `PT3.xcodeproj/project.pbxproj`
+- `Package.swift`
+- `Sources/PT3AppUI/AppShell/**`
+- `Sources/SupabaseSyncKit/Services/**`
+- `Tests/PT3AppUITests/**`
+- `Tests/SupabaseSyncKitTests/**`
+- Runtime, sync, security, testing and environment docs.
+
+### Tests run
+
+- `swift build`
+- `swift test --filter SupabaseSyncKitTests`
+- `swift test --filter PT3AppUITests`
+
+### Decisions made
+
+- Auth session persistence uses Keychain where available and never appears in sync status snapshots.
+- Runtime construction performs no network call and falls back to disabled sync when config is missing.
+- BGProcessing remains reserved; app refresh mode is the only committed background mode.
+
+### Risks / follow-up
+
+- No auth/account UI exists yet, so login and consent enablement remain a future flow.
+- BackgroundTasks are still best effort and require foreground launch/resume recovery.
+- Full validation and live tests still need to run before commit.
+
+## 2026-05-04
+
+### Summary
+
 - Added SwiftData-backed durable sync persistence for queue items, remote entity mappings, sync batch runs and sync error logs.
 - Added launch/resume recovery to reset stale in-flight queue items, coalesce duplicates and gate foreground/background sync by config, auth and consent.
 - Added an app-shell lifecycle hook so launch/resume can call an injected sync recovery handler without direct Supabase calls in SwiftUI views.
