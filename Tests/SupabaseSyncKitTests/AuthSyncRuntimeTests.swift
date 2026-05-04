@@ -137,6 +137,53 @@ final class AuthSyncRuntimeTests: XCTestCase {
         XCTAssertEqual(noWork, .skippedNoPendingWork)
     }
 
+    func testEmailSignInSavesSessionAndSignOutKeepsLocalQueue() async throws {
+        let repository = InMemoryLocalSyncQueueRepository()
+        let sessionStore = SupabaseSessionStore(
+            configuration: configuredSupabase(),
+            storage: InMemorySupabaseSessionStorage()
+        )
+        let authClient = RecordingEmailAuthClient(session: SupabaseAuthenticatedSession(
+            userId: "user-1",
+            accessToken: "token-redacted",
+            expiresAt: Date(timeIntervalSince1970: 2_000)
+        ))
+        let service = SupabaseAuthService(sessionStore: sessionStore, emailAuthClient: authClient)
+        await repository.upsert(makeQueueItem())
+
+        let signedIn = try await service.signInWithEmail("user@example.com", password: "password-redacted")
+
+        XCTAssertEqual(signedIn.userId, "user-1")
+        let storedSignedIn = await sessionStore.currentAuthState()
+        XCTAssertEqual(storedSignedIn.userId, "user-1")
+
+        await service.signOut()
+
+        let signedOut = await sessionStore.currentAuthState()
+        let remainingItems = await repository.allItems()
+        let didSignOut = await authClient.didSignOut()
+        XCTAssertEqual(signedOut, .unauthenticated)
+        XCTAssertEqual(remainingItems.count, 1)
+        XCTAssertTrue(didSignOut)
+    }
+
+    func testConsentStorePersistsWorkoutOnlyWithoutSensitiveSync() async {
+        let storage = InMemorySyncConsentStateStorage()
+        let store = SyncConsentStateStore(initialState: .privacyFirstDefault, storage: storage)
+
+        await store.updateConsentState { state in
+            state.workoutSyncEnabled = true
+        }
+
+        let restartedStore = SyncConsentStateStore(initialState: .privacyFirstDefault, storage: storage)
+        let restored = await restartedStore.restoreConsentState()
+
+        XCTAssertTrue(restored.workoutSyncEnabled)
+        XCTAssertFalse(restored.healthKitDerivedSyncEnabled)
+        XCTAssertFalse(restored.personalizationCloudSyncEnabled)
+        XCTAssertFalse(restored.profileSyncEnabled)
+    }
+
     private func configuredSupabase() -> SupabaseClientConfiguration {
         SupabaseClientConfiguration(
             url: URL(string: "https://example.supabase.co"),
@@ -176,4 +223,25 @@ private struct FailingSessionStorage: SupabaseSessionStorage {
     func saveSession(_ session: SupabaseStoredSession) async throws {}
 
     func deleteSession() async throws {}
+}
+
+private actor RecordingEmailAuthClient: SupabaseEmailAuthClient {
+    private let session: SupabaseAuthenticatedSession
+    private var signOutCalled = false
+
+    init(session: SupabaseAuthenticatedSession) {
+        self.session = session
+    }
+
+    func signIn(email: String, password: String) async throws -> SupabaseAuthenticatedSession {
+        session
+    }
+
+    func signOut(accessToken: String) async {
+        signOutCalled = true
+    }
+
+    func didSignOut() -> Bool {
+        signOutCalled
+    }
 }

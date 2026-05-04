@@ -34,6 +34,7 @@ HealthKit data must not be synced unless the user explicitly enables it.
 - `SyncOrchestrator` drains batchable workout items, persists remote mappings, stores batch runs and classifies retryable, auth, config and consent states without blocking local workout writes.
 - `PT3RuntimeEnvironment` now wires config, Keychain-backed session state, consent state, SwiftData sync stores, queue observation, lifecycle recovery and safe status snapshots into the iOS app environment.
 - `SyncStatusProvider` exposes only counts, timestamps, safe auth state and error codes for future debug/settings visibility.
+- Settings exposes an explicit account and sync-consent flow. Email/password sign-in is user-initiated, workout sync is a separate opt-in, and enabling workout sync does not enable HealthKit-derived or personalization cloud sync.
 
 ## Tables Synced
 
@@ -77,6 +78,8 @@ See `docs/architecture/background-sync-scheduling.md`.
 ## Auth Runtime and Observability
 
 The app runtime restores Supabase session state on launch/resume and keeps the app usable without config or login. Auth tokens are kept behind session storage and are never exposed through sync status snapshots. See `docs/architecture/auth-sync-runtime.md` and `docs/architecture/sync-observability.md`.
+
+The account settings flow is documented in `docs/architecture/account-sync-consent.md`.
 
 ## Server Analysis Layer
 

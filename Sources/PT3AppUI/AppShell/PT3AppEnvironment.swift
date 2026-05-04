@@ -23,6 +23,7 @@ public final class PT3AppEnvironment {
     private let plateauDetector = PlateauDetector()
     private let coachService = AdaptiveCoachService()
     public let syncStatusProvider: (any SyncStatusProviding)?
+    public let accountSyncManager: (any PT3AccountSyncManaging)?
     private let loggingService: WorkoutLoggingService
     private let syncLifecycleHandler: any PT3SyncLifecycleHandling
 
@@ -30,11 +31,13 @@ public final class PT3AppEnvironment {
         seed: ExerciseLibrarySeed = ExerciseSeedData.makeSeed(),
         syncLifecycleHandler: any PT3SyncLifecycleHandling = PT3NoOpSyncLifecycleHandler(),
         syncStatusProvider: (any SyncStatusProviding)? = nil,
+        accountSyncManager: (any PT3AccountSyncManaging)? = nil,
         loggingService: WorkoutLoggingService = WorkoutLoggingService()
     ) {
         self.seed = seed
         self.syncLifecycleHandler = syncLifecycleHandler
         self.syncStatusProvider = syncStatusProvider
+        self.accountSyncManager = accountSyncManager
         self.loggingService = loggingService
         let initialProfile = UserProfile(
             name: "Atleet",

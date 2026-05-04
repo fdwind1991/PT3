@@ -33,6 +33,8 @@ Logs may state that Supabase config is present or missing. Logs must not print k
 
 Runtime sync status snapshots may show counts, timestamps, safe auth state and error codes only. They must not show access tokens, publishable keys, payload JSON, raw HealthKit samples or test credentials.
 
+The account settings flow may accept email/password input for Supabase Auth, but those values must remain in UI state only for the sign-in request. They must not be logged, stored in docs, committed, added to screenshots or surfaced in sync status.
+
 ## Live Test Credentials
 
 The following variables are allowed only in ignored local files or shell environment:

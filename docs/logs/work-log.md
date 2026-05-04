@@ -4,6 +4,45 @@
 
 ### Summary
 
+- Added a privacy-first Settings flow for Supabase account state and sync consent.
+- Wired email/password sign-in through `SupabaseAuthService` using Supabase Auth's client REST endpoint.
+- Added persisted `SyncConsentStateStore` storage so workout sync consent survives app restart.
+- Added `PT3AccountSyncManager` and `AccountSyncViewModel` so SwiftUI does not call Supabase clients directly.
+- Kept workout sync separate from HealthKit-derived and personalization cloud sync.
+
+### Files changed
+
+- `Sources/SupabaseSyncKit/Services/SupabaseAuthService.swift`
+- `Sources/SupabaseSyncKit/Services/SyncConsentStateStore.swift`
+- `Sources/PT3AppUI/AppShell/PT3AccountSyncRuntime.swift`
+- `Sources/PT3AppUI/AppShell/PT3RuntimeEnvironment.swift`
+- `Sources/PT3AppUI/AppShell/PT3SyncLifecycle.swift`
+- `Sources/PT3AppUI/ViewModels/AccountSyncViewModel.swift`
+- `Sources/PT3AppUI/Settings/AccountSyncSettingsView.swift`
+- `Sources/PT3AppUI/Settings/PT3SettingsView.swift`
+- Account sync, security, sync and testing docs.
+
+### Tests run
+
+- `swift build`
+- `swift test --filter SupabaseSyncKitTests`
+- `swift test --filter PT3AppUITests`
+
+### Decisions made
+
+- Workout sync is an explicit user toggle and does not imply HealthKit-derived or personalization cloud sync.
+- The account view exposes only safe status counts and error codes.
+- Signup, password reset and account deletion/export remain out of scope.
+
+### Risks / follow-up
+
+- Add account creation, password reset and deletion/export flows later.
+- Run full SwiftPM, live Supabase and Xcode validation before commit.
+
+## 2026-05-04
+
+### Summary
+
 - Wired `PT3RuntimeEnvironment` into the iOS app entry so the app can construct concrete Supabase config, session, queue, orchestrator, status and lifecycle services.
 - Added Keychain-backed Supabase session storage with in-memory test storage and safe auth states.
 - Added `SyncStatusProvider` for secret-free sync observability.

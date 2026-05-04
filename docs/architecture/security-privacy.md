@@ -53,6 +53,7 @@ The app must avoid medical, diagnostic or treatment claims.
 - SwiftData sync persistence stores queue items, remote mappings, batch runs and error summaries only. It must not store tokens, passwords, service-role keys, raw HealthKit samples or unconsented HealthKit-derived payloads.
 - Background sync is gated by the same config, auth and consent checks as foreground sync. Scheduling a background task must not turn on HealthKit-derived sync or personalization cloud sync.
 - Runtime Auth session storage uses Keychain when available. Sync status snapshots expose safe auth state, counts, timestamps and error codes only; they must not expose tokens, keys, raw payload JSON, workout notes or raw HealthKit samples.
+- Account sync activation is explicit in Settings. Email/password sign-in is user initiated, workout sync consent is off until toggled, and HealthKit-derived plus personalization cloud sync remain separate consent flags that are not enabled by workout sync.
 
 ## Server Analysis Privacy
 

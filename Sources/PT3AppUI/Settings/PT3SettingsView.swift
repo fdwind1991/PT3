@@ -31,6 +31,15 @@ public struct PT3SettingsView: View {
             }
 
             Section("Privacy") {
+                NavigationLink {
+                    if let accountSyncManager = environment.accountSyncManager {
+                        AccountSyncSettingsView(service: accountSyncManager)
+                    } else {
+                        AccountSyncSettingsView(service: PT3NoOpAccountSyncManager())
+                    }
+                } label: {
+                    Label("Account en workout sync", systemImage: "lock.icloud")
+                }
                 Toggle("Health data alleen lokaal gebruiken", isOn: Binding(
                     get: { environment.privacySettings.useHealthDataLocallyOnly },
                     set: { environment.privacySettings.useHealthDataLocallyOnly = $0 }

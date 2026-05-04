@@ -74,15 +74,15 @@ Add these only to ignored local environment files:
 SUPABASE_ENABLE_SYNC=true
 PT3_ENABLE_LIVE_SUPABASE_TESTS=true
 PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=false
-PT3_TEST_SUPABASE_EMAIL=...
-PT3_TEST_SUPABASE_PASSWORD=...
+PT3_TEST_SUPABASE_EMAIL=<test-user-email>
+PT3_TEST_SUPABASE_PASSWORD=<test-user-password>
 ```
 
 Optional second user for cross-user RLS:
 
 ```sh
-PT3_TEST_SUPABASE_EMAIL_2=...
-PT3_TEST_SUPABASE_PASSWORD_2=...
+PT3_TEST_SUPABASE_EMAIL_2=<second-test-user-email>
+PT3_TEST_SUPABASE_PASSWORD_2=<second-test-user-password>
 ```
 
 Run without printing values:

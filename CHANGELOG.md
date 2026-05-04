@@ -46,6 +46,9 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - Concrete PT3 runtime environment wiring for Supabase config, Keychain-backed session state, sync queue stores, orchestrator, lifecycle recovery, workout persistence observer and safe sync status snapshots.
 - iOS Info.plist BackgroundTasks identifiers for `com.pt3.sync.refresh` and `com.pt3.sync.processing`.
 - Auth sync runtime and sync observability architecture documentation.
+- Privacy-first account and sync-consent settings flow for Supabase email/password sign-in, sign-out, explicit workout sync consent and separate HealthKit/personalization sync toggles.
+- Persisted `SyncConsentStateStore` storage so workout sync consent survives app restart without enabling sensitive data sharing.
+- Account sync ViewModel tests covering missing config, sign-in state, workout consent and separate HealthKit/personalization consent.
 
 ### Changed
 
@@ -59,6 +62,7 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - CI now keeps live production workout batch smoke tests manual-only through GitHub Secrets.
 - Retryable queue failures now move into `waitingForRetry` with persisted `nextAttemptAt`, while non-retryable validation failures remain failed.
 - The iOS app entry now constructs the concrete sync runtime when available while previews and missing-config launches remain no-op/disabled.
+- `SupabaseAuthService` now supports user-initiated email/password sign-in through the Supabase Auth REST endpoint and stores sessions through the existing session store.
 
 ### Fixed
 

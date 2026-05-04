@@ -37,7 +37,15 @@ swift test --filter SupabaseSyncKitTests
 
 This suite includes queue/retry tests, production batch sync unit tests and SwiftData-backed sync persistence tests. Durable persistence coverage should prove queue items, remote mappings and batch runs survive repository recreation.
 
-Auth sync runtime tests also live in `SupabaseSyncKitTests`. They cover disabled/missing config, session restore, token expiry, sign-out preserving local queue state and secret-free sync status snapshots.
+Auth sync runtime tests also live in `SupabaseSyncKitTests`. They cover disabled/missing config, session restore, email/password sign-in session persistence, token expiry, sign-out preserving local queue state, persisted consent defaults and secret-free sync status snapshots.
+
+Account and sync consent UI state tests live in `PT3AppUITests`:
+
+```sh
+swift test --filter PT3AppUITests
+```
+
+These tests verify that missing config keeps the app local, workout sync consent does not enable HealthKit-derived or personalization cloud sync, and sensitive sync consent requires a separate explicit action.
 
 For server analysis work, run:
 

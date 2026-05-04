@@ -37,6 +37,7 @@ public struct PT3RuntimeEnvironment: Sendable {
     public let syncOrchestrator: SyncOrchestrator
     public let backgroundSyncScheduler: any BackgroundSyncScheduling
     public let syncStatusProvider: any SyncStatusProviding
+    public let accountSyncManager: any PT3AccountSyncManaging
     public let syncLifecycleHandler: any PT3SyncLifecycleHandling
     public let workoutLoggingService: WorkoutLoggingService
 
@@ -53,6 +54,7 @@ public struct PT3RuntimeEnvironment: Sendable {
         syncOrchestrator: SyncOrchestrator,
         backgroundSyncScheduler: any BackgroundSyncScheduling,
         syncStatusProvider: any SyncStatusProviding,
+        accountSyncManager: any PT3AccountSyncManaging,
         syncLifecycleHandler: any PT3SyncLifecycleHandling,
         workoutLoggingService: WorkoutLoggingService
     ) {
@@ -68,6 +70,7 @@ public struct PT3RuntimeEnvironment: Sendable {
         self.syncOrchestrator = syncOrchestrator
         self.backgroundSyncScheduler = backgroundSyncScheduler
         self.syncStatusProvider = syncStatusProvider
+        self.accountSyncManager = accountSyncManager
         self.syncLifecycleHandler = syncLifecycleHandler
         self.workoutLoggingService = workoutLoggingService
     }
@@ -80,7 +83,8 @@ public struct PT3RuntimeEnvironment: Sendable {
         inMemorySyncStore: Bool = false
     ) -> PT3RuntimeEnvironment {
         let config = SupabaseConfigProvider(bundleInfo: bundleInfo, processEnvironment: processEnvironment).configuration()
-        let consentStore = SyncConsentStateStore(initialState: initialConsent)
+        let consentStorage: (any SyncConsentStateStorage)? = inMemorySyncStore ? InMemorySyncConsentStateStorage(state: initialConsent) : UserDefaultsSyncConsentStateStorage()
+        let consentStore = SyncConsentStateStore(initialState: initialConsent, storage: consentStorage)
         let sessionStore = SupabaseSessionStore.makeDefault(configuration: config)
         return makeRuntime(
             appMode: appMode,
@@ -101,6 +105,7 @@ public struct PT3RuntimeEnvironment: Sendable {
             seed: seed,
             syncLifecycleHandler: syncLifecycleHandler,
             syncStatusProvider: syncStatusProvider,
+            accountSyncManager: accountSyncManager,
             loggingService: workoutLoggingService
         )
     }
@@ -121,7 +126,10 @@ public struct PT3RuntimeEnvironment: Sendable {
         let queueService = SyncQueueService(repository: stores.queueRepository)
         let client = SupabaseClientFactory().createClient(configuration: config)
         let remoteRepository = SupabaseRemoteSyncRepository(client: client)
-        let authService = SupabaseAuthService(sessionStore: sessionStore)
+        let authService = SupabaseAuthService(
+            sessionStore: sessionStore,
+            emailAuthClient: SupabaseRESTEmailAuthClient(configuration: config)
+        )
         let consentProvider: @Sendable () async -> SyncConsentState = {
             await consentStore.currentConsentState()
         }
@@ -160,6 +168,7 @@ public struct PT3RuntimeEnvironment: Sendable {
         )
         let lifecycle = PT3RuntimeSyncLifecycleHandler(
             sessionStore: sessionStore,
+            consentStore: consentStore,
             recoveryService: recovery,
             orchestrator: orchestrator,
             backgroundScheduler: scheduler.scheduler
@@ -171,6 +180,15 @@ public struct PT3RuntimeEnvironment: Sendable {
             authProvider: authService,
             syncEnabledProvider: syncEnabledProvider,
             backgroundSchedulingAvailableProvider: { scheduler.isAvailable }
+        )
+        let accountSyncManager = PT3AccountSyncManager(
+            syncAvailableProvider: syncEnabledProvider,
+            authService: authService,
+            sessionStore: sessionStore,
+            consentStore: consentStore,
+            statusProvider: statusProvider,
+            lifecycleHandler: lifecycle,
+            orchestrator: orchestrator
         )
         let observer = SyncQueueWorkoutObserver(
             queueService: queueService,
@@ -194,6 +212,7 @@ public struct PT3RuntimeEnvironment: Sendable {
             syncOrchestrator: orchestrator,
             backgroundSyncScheduler: scheduler.scheduler,
             syncStatusProvider: statusProvider,
+            accountSyncManager: accountSyncManager,
             syncLifecycleHandler: lifecycle,
             workoutLoggingService: loggingService
         )

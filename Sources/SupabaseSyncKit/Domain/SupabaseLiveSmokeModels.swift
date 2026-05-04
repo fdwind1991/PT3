@@ -42,10 +42,12 @@ public struct SupabaseLiveSmokeResult: Equatable, Sendable {
 public struct SupabaseAuthenticatedSession: Equatable, Sendable {
     public var userId: EntityID
     public var accessToken: String
+    public var expiresAt: Date?
 
-    public init(userId: EntityID, accessToken: String) {
+    public init(userId: EntityID, accessToken: String, expiresAt: Date? = nil) {
         self.userId = userId
         self.accessToken = accessToken
+        self.expiresAt = expiresAt
     }
 
     public var authState: AuthSyncState {

@@ -59,8 +59,21 @@ Runtime defaults remain privacy-first:
 
 Enabling workout sync later must not enable HealthKit-derived or personalization cloud sync.
 
+## Account Consent Flow
+
+The runtime now exposes `PT3AccountSyncManager` for the Settings account flow. It supports:
+
+- restoring account state
+- email/password sign-in for existing Supabase Auth users
+- sign-out without deleting local workout data
+- persisted workout sync consent
+- separate HealthKit-derived and personalization cloud consent flags
+- sync lifecycle reclassification after auth or consent changes
+
+SwiftUI uses `AccountSyncViewModel` and does not call Supabase clients directly.
+
 ## Limits
 
-- No account/auth UI is built yet.
+- Account creation, password reset and account deletion/export are not built yet.
 - Session refresh with Supabase refresh tokens is not implemented in this wiring step.
 - BackgroundTasks are best effort; foreground launch/resume recovery remains the reliable path.

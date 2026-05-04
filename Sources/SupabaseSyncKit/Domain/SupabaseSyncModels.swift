@@ -14,6 +14,11 @@ public enum AuthSyncState: Equatable, Sendable {
         if case .authenticated(let userId, _) = self { return userId }
         return nil
     }
+
+    public var accessToken: String? {
+        if case .authenticated(_, let accessToken) = self { return accessToken }
+        return nil
+    }
 }
 
 public enum SupabaseSyncError: Error, Equatable, Sendable {

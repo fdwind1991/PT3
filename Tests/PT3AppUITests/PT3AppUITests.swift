@@ -202,6 +202,51 @@ final class PT3AppUITests: XCTestCase {
         XCTAssertFalse(project.contains("Supabase.local.xcconfig"))
     }
 
+    func testAccountSyncViewModelMissingConfigKeepsAppLocal() async {
+        let viewModel = AccountSyncViewModel(service: PT3NoOpAccountSyncManager())
+
+        await viewModel.load()
+
+        XCTAssertEqual(viewModel.accountStatusTitle, "Sync niet geconfigureerd")
+        XCTAssertFalse(viewModel.canSubmitSignIn)
+        XCTAssertFalse(viewModel.workoutSyncEnabled)
+        XCTAssertFalse(viewModel.healthKitDerivedSyncEnabled)
+        XCTAssertFalse(viewModel.personalizationCloudSyncEnabled)
+    }
+
+    func testAccountSyncViewModelWorkoutConsentDoesNotEnableSensitiveSync() async {
+        let service = RecordingAccountSyncManager()
+        let viewModel = AccountSyncViewModel(service: service)
+        viewModel.email = "user@example.com"
+        viewModel.password = "password-redacted"
+
+        await viewModel.load()
+        await viewModel.signIn()
+        await viewModel.setWorkoutSyncEnabled(true)
+
+        XCTAssertEqual(viewModel.accountStatusTitle, "Ingelogd")
+        XCTAssertTrue(viewModel.workoutSyncEnabled)
+        XCTAssertFalse(viewModel.healthKitDerivedSyncEnabled)
+        XCTAssertFalse(viewModel.personalizationCloudSyncEnabled)
+        XCTAssertEqual(viewModel.password, "")
+    }
+
+    func testAccountSyncViewModelSensitiveConsentIsExplicitAndSeparate() async {
+        let service = RecordingAccountSyncManager()
+        let viewModel = AccountSyncViewModel(service: service)
+        viewModel.email = "user@example.com"
+        viewModel.password = "password-redacted"
+
+        await viewModel.load()
+        await viewModel.signIn()
+        await viewModel.setHealthKitDerivedSyncEnabled(true)
+        await viewModel.setPersonalizationCloudSyncEnabled(true)
+
+        XCTAssertFalse(viewModel.workoutSyncEnabled)
+        XCTAssertTrue(viewModel.healthKitDerivedSyncEnabled)
+        XCTAssertTrue(viewModel.personalizationCloudSyncEnabled)
+    }
+
     private func readiness(score: Double) -> ReadinessResult {
         ReadinessResult(
             score: score,
@@ -242,5 +287,45 @@ private actor RecordingSyncLifecycleHandler: PT3SyncLifecycleHandling {
 
     func counts() -> (launch: Int, resume: Int) {
         (launchCount, resumeCount)
+    }
+}
+
+private actor RecordingAccountSyncManager: PT3AccountSyncManaging {
+    private var runtimeState = PT3AccountSyncRuntimeState(
+        syncAvailable: true,
+        authState: .unauthenticated,
+        consent: .privacyFirstDefault,
+        status: SyncStatusSnapshot(pendingCount: 2, blockedByAuthCount: 1, syncEnabled: true, authState: .unauthenticated)
+    )
+
+    func loadState() async -> PT3AccountSyncRuntimeState {
+        runtimeState
+    }
+
+    func signIn(email: String, password: String) async throws -> PT3AccountSyncRuntimeState {
+        runtimeState.authState = .authenticated
+        runtimeState.status?.authState = .authenticated
+        return runtimeState
+    }
+
+    func signOut() async -> PT3AccountSyncRuntimeState {
+        runtimeState.authState = .unauthenticated
+        runtimeState.status?.authState = .unauthenticated
+        return runtimeState
+    }
+
+    func setWorkoutSyncEnabled(_ enabled: Bool) async -> PT3AccountSyncRuntimeState {
+        runtimeState.consent.workoutSyncEnabled = enabled
+        return runtimeState
+    }
+
+    func setHealthKitDerivedSyncEnabled(_ enabled: Bool) async -> PT3AccountSyncRuntimeState {
+        runtimeState.consent.healthKitDerivedSyncEnabled = enabled
+        return runtimeState
+    }
+
+    func setPersonalizationCloudSyncEnabled(_ enabled: Bool) async -> PT3AccountSyncRuntimeState {
+        runtimeState.consent.personalizationCloudSyncEnabled = enabled
+        return runtimeState
     }
 }

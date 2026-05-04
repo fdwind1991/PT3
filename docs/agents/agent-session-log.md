@@ -1,5 +1,60 @@
 # Agent Session Log
 
+## Session 2026-05-04 — Account sync consent flow
+
+### Goal
+
+- Build an explicit account and sync-consent flow so users can consciously activate Supabase workout sync without automatically sharing HealthKit-derived or personalization data.
+
+### Inputs read
+
+- `AGENTS.md`
+- Auth sync runtime, sync observability, sync persistence, background scheduling, production workout sync, security/privacy, secrets, testing and risk docs.
+- Existing Settings, app environment, Supabase auth/session, consent store, status provider and runtime wiring.
+
+### Changes made
+
+- Added Supabase Auth email/password sign-in through `SupabaseAuthService` using the client REST endpoint.
+- Added persisted consent storage for `SyncConsentStateStore`.
+- Added `PT3AccountSyncManager` to coordinate auth, consent, status and lifecycle reclassification.
+- Added `AccountSyncViewModel` and `AccountSyncSettingsView` with Dutch privacy-first copy.
+- Linked the flow from `PT3SettingsView`.
+- Added tests proving workout sync consent does not enable HealthKit-derived or personalization cloud sync.
+
+### Files touched
+
+- `Sources/SupabaseSyncKit/Domain/SupabaseLiveSmokeModels.swift`
+- `Sources/SupabaseSyncKit/Domain/SupabaseSyncModels.swift`
+- `Sources/SupabaseSyncKit/Services/SupabaseAuthService.swift`
+- `Sources/SupabaseSyncKit/Services/SyncConsentStateStore.swift`
+- `Sources/PT3AppUI/AppShell/**`
+- `Sources/PT3AppUI/ViewModels/AccountSyncViewModel.swift`
+- `Sources/PT3AppUI/Settings/**`
+- `Tests/SupabaseSyncKitTests/AuthSyncRuntimeTests.swift`
+- `Tests/PT3AppUITests/PT3AppUITests.swift`
+- Account sync, sync, privacy, testing and log docs.
+
+### Tests run
+
+- `swift build`
+- `swift test --filter SupabaseSyncKitTests`
+- `swift test --filter PT3AppUITests`
+
+### Decisions
+
+- Existing-account sign-in only; signup and password reset remain separate account-management work.
+- Sensitive cloud sync flags are visible as separate explicit choices and remain off by default.
+- Account/sync UI shows counts and error codes only; no payloads or secrets.
+
+### Issues / risks
+
+- Full validation, live tests and Xcode builds still need to run before commit.
+- Account creation, password reset and account deletion/export remain future work.
+
+### Next recommended action
+
+- Run full SwiftPM, live Supabase and simulator build validation; commit if clean.
+
 ## Session 2026-05-04 — Auth sync runtime wiring
 
 ### Goal

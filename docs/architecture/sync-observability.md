@@ -31,7 +31,7 @@ The snapshot intentionally excludes:
 
 ## Intended Use
 
-The snapshot can power a future debug/settings surface or diagnostics export. It must remain summary-only. User-facing debug UI may show counts and error codes but should not expose synced entity payloads.
+The snapshot powers the account/sync settings surface and can also support future diagnostics export. It must remain summary-only. User-facing debug UI may show counts and error codes but should not expose synced entity payloads.
 
 ## Error Logging
 
