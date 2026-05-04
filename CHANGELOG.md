@@ -49,6 +49,9 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - Privacy-first account and sync-consent settings flow for Supabase email/password sign-in, sign-out, explicit workout sync consent and separate HealthKit/personalization sync toggles.
 - Persisted `SyncConsentStateStore` storage so workout sync consent survives app restart without enabling sensitive data sharing.
 - Account sync ViewModel tests covering missing config, sign-in state, workout consent and separate HealthKit/personalization consent.
+- Core-owned profile import permission models and a HealthKit profile importer protocol so UI/profile setup can request profile data only after explicit user action.
+- Strength baseline movement options covering upper and lower movement patterns for bodyweight-relative strength setup.
+- Profile setup tests proving HealthKit imports stay in review until confirmed and unavailable/denied HealthKit access keeps manual profile setup usable.
 
 ### Changed
 
@@ -63,6 +66,8 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - Retryable queue failures now move into `waitingForRetry` with persisted `nextAttemptAt`, while non-retryable validation failures remain failed.
 - The iOS app entry now constructs the concrete sync runtime when available while previews and missing-config launches remain no-op/disabled.
 - `SupabaseAuthService` now supports user-initiated email/password sign-in through the Supabase Auth REST endpoint and stores sessions through the existing session store.
+- Settings profile editing now reuses the profile setup flow and injected HealthKit importer instead of a read-only profile view.
+- `PT3AppUI` receives the profile HealthKit importer through the app environment while macOS previews and missing HealthKit platforms use a safe unavailable importer.
 
 ### Fixed
 

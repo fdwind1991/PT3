@@ -12,6 +12,7 @@ The profile layer lives across:
 
 - `ProfileValidationService`: computes profile completeness.
 - `BodyMetricsService`: creates body metric snapshots, applies confirmed imports and protects bodyweight auto-sync.
+- `HealthKitProfileImporting`: core protocol used by UI and runtime injection so unsupported platforms can use a safe unavailable importer.
 - `StrengthLevelService`: converts optional strength baselines into movement strength profiles.
 - `HeuristicStrengthStandardsProvider`: first-pass provider with low/moderate confidence.
 - `UpperLowerStrengthBalanceService`: calculates upper/lower, press/pull and squat/hinge balance signals.
@@ -36,6 +37,8 @@ Bodyweight auto-sync remains off until the user opts in.
 ## UI
 
 `ProfileSetupViewModel` owns setup state and maps profile/import state into SwiftUI. Views are presentation-only and contain no normalization logic.
+
+Profile Settings reuses `ProfileSetupFlowView` with an initial profile and injected importer. This keeps first setup and later edits on the same privacy and validation path.
 
 ## Integration
 

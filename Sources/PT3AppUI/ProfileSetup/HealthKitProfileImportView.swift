@@ -4,9 +4,14 @@ import PT3Core
 
 public struct HealthKitProfileImportView: View {
     @Bindable private var viewModel: ProfileSetupViewModel
+    private let importer: any HealthKitProfileImporting
 
-    public init(viewModel: ProfileSetupViewModel) {
+    public init(
+        viewModel: ProfileSetupViewModel,
+        importer: any HealthKitProfileImporting = UnavailableHealthKitProfileImportService()
+    ) {
         self.viewModel = viewModel
+        self.importer = importer
     }
 
     public var body: some View {
@@ -25,7 +30,20 @@ public struct HealthKitProfileImportView: View {
                     }
                 } else {
                     PT3StatusBadge("Import start alleen na jouw actie", color: PT3Colors.accentRecovery, systemImage: "lock")
-                    Text("Geen HealthKit-data geladen in deze preview.")
+                    PT3SecondaryButton(
+                        viewModel.isImportingHealthKitProfile ? "Importeren..." : "Importeer uit Apple Gezondheid",
+                        systemImage: "heart.text.square"
+                    ) {
+                        Task {
+                            await viewModel.requestHealthKitImport(using: importer)
+                        }
+                    }
+                    if let error = viewModel.healthKitImportError {
+                        Text(error)
+                            .font(PT3Typography.caption)
+                            .foregroundStyle(PT3Colors.accentWarning)
+                    }
+                    Text("Na import kies je veld voor veld wat PT 3.0 overneemt.")
                         .font(PT3Typography.caption)
                         .foregroundStyle(PT3Colors.textTertiary)
                 }

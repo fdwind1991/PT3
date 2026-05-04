@@ -16,7 +16,12 @@ public struct PT3SettingsView: View {
                 LabeledContent("Doel", value: environment.profile.goal.rawValue)
                 LabeledContent("Split", value: "PPL A/B")
                 NavigationLink {
-                    ProfileSettingsView(profile: environment.profile)
+                    ProfileSettingsView(
+                        profile: environment.profile,
+                        healthKitImporter: environment.profileHealthKitImporter
+                    ) { profile in
+                        environment.completeOnboarding(profile: profile)
+                    }
                 } label: {
                     Label("Profiel en trainingsnormen", systemImage: "person.crop.circle")
                 }

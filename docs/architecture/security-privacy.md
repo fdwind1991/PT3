@@ -35,6 +35,7 @@ The app must avoid medical, diagnostic or treatment claims.
 - Bodyweight auto-sync is off by default.
 - Profile-derived priors are weak; personal workout history supersedes them as data accumulates.
 - Profile values must not be written into debug logs, crash logs, analytics or backend sync without explicit consent.
+- Profile setup and profile settings remain local-first. HealthKit profile import is user initiated, reviewed before apply and does not enable profile sync, HealthKit-derived cloud sync or personalization cloud sync.
 
 ## Supabase Sync Privacy
 

@@ -18,10 +18,14 @@ public struct StrengthBaselineEditorView: View {
             TextField("Oefening", text: $liftName)
                 .textFieldStyle(.roundedBorder)
             Picker("Bewegingspatroon", selection: $movementPattern) {
-                Text("Press").tag(MovementPattern.horizontalPush)
-                Text("Pull").tag(MovementPattern.verticalPull)
-                Text("Squat").tag(MovementPattern.squat)
-                Text("Hinge").tag(MovementPattern.hinge)
+                ForEach(StrengthBaselineMovementOption.profileSetupDefaults) { option in
+                    Text(option.displayName).tag(option.movementPattern)
+                }
+            }
+            .onChange(of: movementPattern) { _, newValue in
+                if let option = StrengthBaselineMovementOption.profileSetupDefaults.first(where: { $0.movementPattern == newValue }) {
+                    liftName = option.defaultLiftName
+                }
             }
             HStack {
                 TextField("kg", text: $loadText)

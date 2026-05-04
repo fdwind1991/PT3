@@ -17,6 +17,7 @@
 - Profile Settings
 - Settings
 - Settings > Data > Strong Import
+- Settings > Profile > Edit Profile Setup
 
 ## Watch Screens
 
@@ -36,6 +37,8 @@
 - Training experience and goal
 - Optional strength baseline
 - Review
+
+The same flow is reused from Profile Settings so users can revise training-norm context, body metrics and strength baselines later without creating a separate decision path.
 
 ## Current Runtime Status
 

@@ -33,3 +33,16 @@ The balance service uses normalized movement scores:
 - Squat and hinge/posterior-chain are compared separately.
 
 If press/pull or squat/hinge data is missing, status becomes unknown or confidence is reduced.
+
+## Setup Baseline Options
+
+The profile setup baseline asks for movement patterns rather than a fixed powerlifting total:
+
+- Horizontal press / vertical press
+- Vertical pull / horizontal pull
+- Squat pattern / hip hinge
+- Hip thrust
+- Knee flexion / knee extension
+- Optional calf raise
+
+The user can skip any lift. Missing baselines reduce confidence rather than blocking setup.

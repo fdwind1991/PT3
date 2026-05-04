@@ -83,8 +83,10 @@ Profile data supports interpretation, not hard programming decisions. Incomplete
 Supporting models:
 
 - `BodyMetricsSnapshot`: confirmed or imported body metrics with source and confidence.
+- `BodyMetricReviewField`: UI-safe review metadata for optional imported body metric fields.
 - `HealthKitImportedProfile`: temporary import review payload; it must be confirmed before applying to `UserProfile`.
 - `StrengthBaselineEntry`: optional movement-pattern baseline with load, reps, RIR and e1RM estimate.
+- `StrengthBaselineMovementOption`: profile setup movement options spanning horizontal/vertical press and pull, squat, hinge, hip thrust, knee flexion/extension and optional calf raise.
 - `MovementStrengthProfile`: bodyweight-relative movement strength and heuristic strength level.
 - `UpperLowerStrengthBalance`: press/pull/squat/hinge balance signal with confidence.
 - `TrainingNormProfile`: weak profile-derived priors for early personalization.

@@ -23,6 +23,8 @@ Imported profile data is staged in `HealthKitImportedProfile` and must be review
 
 The app must not request profile read authorization at launch. Permission prompts belong in onboarding/settings actions with clear copy.
 
+The profile setup flow receives a `HealthKitProfileImporting` service from the app environment. iOS can use the concrete `HealthKitProfileImportService`; previews, non-HealthKit platforms and missing-capability builds use an unavailable importer that keeps manual setup available and avoids permission prompts.
+
 ## Current App Target Status
 
 The iOS and watchOS simulator targets compile without prompting for HealthKit authorization at launch. HealthKit capabilities and entitlements are not enabled in the placeholder Xcode project because real bundle identifiers, team signing and consent flows are still pending.

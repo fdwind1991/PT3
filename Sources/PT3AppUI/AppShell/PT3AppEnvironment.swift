@@ -24,6 +24,7 @@ public final class PT3AppEnvironment {
     private let coachService = AdaptiveCoachService()
     public let syncStatusProvider: (any SyncStatusProviding)?
     public let accountSyncManager: (any PT3AccountSyncManaging)?
+    public let profileHealthKitImporter: any HealthKitProfileImporting
     private let loggingService: WorkoutLoggingService
     private let syncLifecycleHandler: any PT3SyncLifecycleHandling
 
@@ -32,12 +33,14 @@ public final class PT3AppEnvironment {
         syncLifecycleHandler: any PT3SyncLifecycleHandling = PT3NoOpSyncLifecycleHandler(),
         syncStatusProvider: (any SyncStatusProviding)? = nil,
         accountSyncManager: (any PT3AccountSyncManaging)? = nil,
+        profileHealthKitImporter: any HealthKitProfileImporting = UnavailableHealthKitProfileImportService(),
         loggingService: WorkoutLoggingService = WorkoutLoggingService()
     ) {
         self.seed = seed
         self.syncLifecycleHandler = syncLifecycleHandler
         self.syncStatusProvider = syncStatusProvider
         self.accountSyncManager = accountSyncManager
+        self.profileHealthKitImporter = profileHealthKitImporter
         self.loggingService = loggingService
         let initialProfile = UserProfile(
             name: "Atleet",

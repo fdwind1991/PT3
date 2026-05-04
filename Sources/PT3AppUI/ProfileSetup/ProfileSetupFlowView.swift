@@ -4,10 +4,17 @@ import PT3Core
 
 public struct ProfileSetupFlowView: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var viewModel = ProfileSetupViewModel()
+    @State private var viewModel: ProfileSetupViewModel
+    private let healthKitImporter: any HealthKitProfileImporting
     private let onSave: (UserProfile) -> Void
 
-    public init(onSave: @escaping (UserProfile) -> Void = { _ in }) {
+    public init(
+        initialProfile: UserProfile? = nil,
+        healthKitImporter: any HealthKitProfileImporting = UnavailableHealthKitProfileImportService(),
+        onSave: @escaping (UserProfile) -> Void = { _ in }
+    ) {
+        _viewModel = State(initialValue: ProfileSetupViewModel(profile: initialProfile))
+        self.healthKitImporter = healthKitImporter
         self.onSave = onSave
     }
 
@@ -55,7 +62,7 @@ public struct ProfileSetupFlowView: View {
         case .bodyMetrics:
             BodyMetricsStepView(viewModel: viewModel)
         case .healthKitImport:
-            HealthKitProfileImportView(viewModel: viewModel)
+            HealthKitProfileImportView(viewModel: viewModel, importer: healthKitImporter)
         case .experience:
             TrainingExperienceStepView(viewModel: viewModel)
         case .strengthBaseline:

@@ -1,6 +1,7 @@
 #if canImport(SwiftUI)
 import Foundation
 import PT3Core
+import PT3HealthKitIntegration
 import SupabaseSyncKit
 
 #if canImport(SwiftData)
@@ -38,6 +39,7 @@ public struct PT3RuntimeEnvironment: Sendable {
     public let backgroundSyncScheduler: any BackgroundSyncScheduling
     public let syncStatusProvider: any SyncStatusProviding
     public let accountSyncManager: any PT3AccountSyncManaging
+    public let profileHealthKitImporter: any HealthKitProfileImporting
     public let syncLifecycleHandler: any PT3SyncLifecycleHandling
     public let workoutLoggingService: WorkoutLoggingService
 
@@ -55,6 +57,7 @@ public struct PT3RuntimeEnvironment: Sendable {
         backgroundSyncScheduler: any BackgroundSyncScheduling,
         syncStatusProvider: any SyncStatusProviding,
         accountSyncManager: any PT3AccountSyncManaging,
+        profileHealthKitImporter: any HealthKitProfileImporting,
         syncLifecycleHandler: any PT3SyncLifecycleHandling,
         workoutLoggingService: WorkoutLoggingService
     ) {
@@ -71,6 +74,7 @@ public struct PT3RuntimeEnvironment: Sendable {
         self.backgroundSyncScheduler = backgroundSyncScheduler
         self.syncStatusProvider = syncStatusProvider
         self.accountSyncManager = accountSyncManager
+        self.profileHealthKitImporter = profileHealthKitImporter
         self.syncLifecycleHandler = syncLifecycleHandler
         self.workoutLoggingService = workoutLoggingService
     }
@@ -106,6 +110,7 @@ public struct PT3RuntimeEnvironment: Sendable {
             syncLifecycleHandler: syncLifecycleHandler,
             syncStatusProvider: syncStatusProvider,
             accountSyncManager: accountSyncManager,
+            profileHealthKitImporter: profileHealthKitImporter,
             loggingService: workoutLoggingService
         )
     }
@@ -213,6 +218,7 @@ public struct PT3RuntimeEnvironment: Sendable {
             backgroundSyncScheduler: scheduler.scheduler,
             syncStatusProvider: statusProvider,
             accountSyncManager: accountSyncManager,
+            profileHealthKitImporter: HealthKitProfileImportService(),
             syncLifecycleHandler: lifecycle,
             workoutLoggingService: loggingService
         )

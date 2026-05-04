@@ -32,3 +32,11 @@ Incomplete profiles are valid. Missing fields reduce confidence and keep default
 - Raw load, reps and e1RM remain unchanged by training-norm context.
 - Training-norm context may change normalized strength score.
 - User training history supersedes broad profile priors over time.
+
+## Current App Flow
+
+- Settings exposes `Profiel en trainingsnormen`.
+- Profile Settings can reopen the setup flow for later edits.
+- HealthKit profile import is a button action, not an app-launch prompt.
+- Imported fields remain staged until the user confirms them.
+- Saving a profile keeps `healthKitProfileSyncEnabled` and `bodyMassAutoSyncEnabled` off by default.

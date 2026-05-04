@@ -1,17 +1,6 @@
 import Foundation
 import PT3Core
 
-public protocol HealthKitProfileImporting: Sendable {
-    func requestProfileReadAuthorization(_ request: HealthKitProfilePermissionRequest) async throws -> HealthKitProfilePermissionStatus
-    func fetchBiologicalSex() async throws -> BiologicalSexForTraining
-    func fetchDateOfBirth() async throws -> DateComponents?
-    func fetchLatestBodyMass() async throws -> Double?
-    func fetchLatestHeight() async throws -> Double?
-    func fetchLatestLeanBodyMass() async throws -> Double?
-    func fetchLatestBodyFatPercentage() async throws -> Double?
-    func importAvailableProfileData() async throws -> HealthKitImportedProfile
-}
-
 #if canImport(HealthKit) && (os(iOS) || os(watchOS))
 import HealthKit
 
@@ -133,45 +122,6 @@ public final class HealthKitProfileImportService: HealthKitProfileImporting, @un
 
 #else
 
-public struct HealthKitProfileImportService: HealthKitProfileImporting {
-    public init() {}
-
-    public func requestProfileReadAuthorization(_ request: HealthKitProfilePermissionRequest = HealthKitProfilePermissionRequest()) async throws -> HealthKitProfilePermissionStatus {
-        .unavailable
-    }
-
-    public func fetchBiologicalSex() async throws -> BiologicalSexForTraining {
-        .notSet
-    }
-
-    public func fetchDateOfBirth() async throws -> DateComponents? {
-        nil
-    }
-
-    public func fetchLatestBodyMass() async throws -> Double? {
-        nil
-    }
-
-    public func fetchLatestHeight() async throws -> Double? {
-        nil
-    }
-
-    public func fetchLatestLeanBodyMass() async throws -> Double? {
-        nil
-    }
-
-    public func fetchLatestBodyFatPercentage() async throws -> Double? {
-        nil
-    }
-
-    public func importAvailableProfileData() async throws -> HealthKitImportedProfile {
-        HealthKitImportedProfile(
-            biologicalSex: .notSet,
-            missingFields: ["biologicalSex", "birthYear", "heightCm", "bodyMassKg", "leanBodyMassKg", "bodyFatPercentage"],
-            permissionStatus: "unavailable",
-            confidence: 0
-        )
-    }
-}
+public typealias HealthKitProfileImportService = UnavailableHealthKitProfileImportService
 
 #endif

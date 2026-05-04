@@ -1,5 +1,56 @@
 # Agent Session Log
 
+## Session 2026-05-04 — User profile and strength normalization
+
+### Goal
+
+- Build user profile setup plus strength normalization with separated gender identity, training-norm sex, body metrics, optional HealthKit profile import, strength baselines and profile context adapters.
+
+### Inputs read
+
+- `AGENTS.md`
+- Account sync consent, auth sync runtime, security/privacy, personalized learning and testing docs.
+- Existing profile, HealthKit, app environment, profile setup UI, PersonalizedLearningKit and AdaptiveTrainingOS integration files.
+
+### Changes made
+
+- Added core profile import permission/import contracts and a safe unavailable importer.
+- Wired `PT3RuntimeEnvironment` and `PT3AppEnvironment` to provide a concrete HealthKit profile importer to Profile Setup on supported platforms.
+- Made Profile Settings reopen `ProfileSetupFlowView` for later edits.
+- Expanded strength baseline options to upper/lower bodybuilding movement patterns.
+- Added profile setup tests for HealthKit review/confirm behavior, denied import fallback, profile edit prefill and baseline movement coverage.
+
+### Files touched
+
+- `Package.swift`
+- `Sources/PT3Core/Profile/**`
+- `Sources/PT3HealthKitIntegration/Profile/**`
+- `Sources/PT3AppUI/AppShell/**`
+- `Sources/PT3AppUI/ProfileSetup/**`
+- `Sources/PT3AppUI/Settings/PT3SettingsView.swift`
+- `Tests/PT3AppUITests/ProfileSetupViewModelTests.swift`
+- Profile, HealthKit, privacy, science, screen map and log docs.
+
+### Tests run
+
+- `swift build`
+- `swift test --filter PT3AppUITests`
+
+### Decisions
+
+- HealthKit profile import is requested only after explicit user action and remains staged until confirmed.
+- Training-norm sex and gender identity stay separate and are not used for stereotype programming.
+- Missing profile fields and skipped strength baselines reduce confidence but do not block the app.
+
+### Issues / risks
+
+- Full suite, live Supabase and Xcode validation still need to run before commit.
+- Profile persistence repository is still a later local-storage task.
+
+### Next recommended action
+
+- Run the full requested validation chain and commit if clean.
+
 ## Session 2026-05-04 — Account sync consent flow
 
 ### Goal

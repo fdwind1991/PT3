@@ -4,6 +4,43 @@
 
 ### Summary
 
+- Tightened the local-first user profile setup and strength normalization layer.
+- Moved HealthKit profile import permission/import contracts into `PT3Core` so UI can depend on a protocol and unsupported platforms can use a safe unavailable importer.
+- Wired the app environment and Settings profile route to reuse `ProfileSetupFlowView` with the concrete HealthKit importer where available.
+- Expanded strength baseline setup to cover upper/lower bodybuilding movement patterns beyond powerlifting-only lifts.
+- Added tests for explicit HealthKit profile import review, denied import fallback, existing profile edit prefill and movement baseline coverage.
+
+### Files changed
+
+- `Package.swift`
+- `Sources/PT3Core/Profile/**`
+- `Sources/PT3HealthKitIntegration/Profile/**`
+- `Sources/PT3AppUI/AppShell/**`
+- `Sources/PT3AppUI/ProfileSetup/**`
+- `Sources/PT3AppUI/Settings/PT3SettingsView.swift`
+- `Tests/PT3AppUITests/ProfileSetupViewModelTests.swift`
+- Profile, HealthKit, privacy, science, design and log docs.
+
+### Tests run
+
+- `swift build`
+- `swift test --filter PT3AppUITests`
+
+### Decisions made
+
+- HealthKit profile import remains an explicit button action and review step.
+- Profile editing reuses the same setup flow rather than creating a separate settings-only path.
+- Strength baseline setup asks for movement patterns and allows missing data.
+
+### Risks / follow-up
+
+- Full SwiftPM, live backend and Xcode validation still need to run before commit.
+- Durable profile persistence beyond the in-memory app environment remains a follow-up.
+
+## 2026-05-04
+
+### Summary
+
 - Added a privacy-first Settings flow for Supabase account state and sync consent.
 - Wired email/password sign-in through `SupabaseAuthService` using Supabase Auth's client REST endpoint.
 - Added persisted `SyncConsentStateStore` storage so workout sync consent survives app restart.

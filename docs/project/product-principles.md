@@ -14,3 +14,4 @@
 - Premium native feel: SwiftUI surfaces should feel calm, warm and Apple-native, not like a spreadsheet or web dashboard.
 - Profile context is optional: gender identity, training-norm sex, bodyweight and strength baselines improve interpretation, but personal training data eventually overrides broad priors.
 - No gender stereotypes: sex/training-norm context must never hard-code exercise choice, effort, split, volume or expected ambition.
+- Profile import is consentful: HealthKit profile fields are requested only from onboarding/settings actions and must be reviewed before they update the local profile.

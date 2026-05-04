@@ -34,12 +34,36 @@ public final class ProfileSetupViewModel {
     public var importedProfile: HealthKitImportedProfile?
     public var strengthBaselines: [StrengthBaselineEntry] = []
     public var healthKitReviewPresented = false
+    public var isImportingHealthKitProfile = false
+    public var healthKitImportError: String?
     public var cardioBaselineInterest = false
 
     private let validationService: ProfileValidationService
 
-    public init(validationService: ProfileValidationService = ProfileValidationService()) {
+    public init(profile: UserProfile? = nil, validationService: ProfileValidationService = ProfileValidationService()) {
         self.validationService = validationService
+        if let profile {
+            displayName = profile.displayName
+            preferredName = profile.preferredName ?? ""
+            genderIdentity = profile.genderIdentity ?? .notSet
+            biologicalSexForTraining = profile.biologicalSexForTraining
+            trainingNormSex = profile.trainingNormSex
+            sexDataSource = profile.sexDataSource
+            if let bodyMass = profile.currentBodyMassKg, bodyMass > 0 {
+                bodyMassKgText = String(format: "%.1f", bodyMass)
+            }
+            if let height = profile.heightCm {
+                heightCmText = String(format: "%.0f", height)
+            }
+            if let bodyFat = profile.bodyFatPercentage {
+                bodyFatPercentageText = String(format: "%.1f", bodyFat)
+            }
+            if let leanMass = profile.leanBodyMassKg {
+                leanBodyMassKgText = String(format: "%.1f", leanMass)
+            }
+            trainingExperience = profile.trainingExperience
+            primaryGoal = profile.primaryGoal
+        }
     }
 
     public var progress: Double {
@@ -111,6 +135,25 @@ public final class ProfileSetupViewModel {
             bodyFatPercentage: imported.latestBodyFatPercentage != nil
         )
         healthKitReviewPresented = true
+        healthKitImportError = nil
+    }
+
+    public func requestHealthKitImport(using importer: any HealthKitProfileImporting) async {
+        isImportingHealthKitProfile = true
+        healthKitImportError = nil
+        defer { isImportingHealthKitProfile = false }
+
+        do {
+            let status = try await importer.requestProfileReadAuthorization(HealthKitProfilePermissionRequest())
+            guard status == .authorized else {
+                healthKitImportError = "Apple Gezondheid is niet beschikbaar of niet toegestaan. Je kunt alles handmatig invullen."
+                return
+            }
+            let imported = try await importer.importAvailableProfileData()
+            startHealthKitReview(imported: imported)
+        } catch {
+            healthKitImportError = "Profielimport lukte niet. Je kunt alles handmatig invullen."
+        }
     }
 
     public func updateImportedBodyMass(_ bodyMassKg: Double) {

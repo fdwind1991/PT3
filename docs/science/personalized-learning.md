@@ -45,6 +45,7 @@ Rules:
 - Training-norm sex may affect normalized strength score only, not raw load/reps/e1RM.
 - Personal training history overrides profile priors once data thresholds are met.
 - Profile context cannot override safety guardrails.
+- Optional movement-pattern baselines span press, pull, squat, hinge, hip thrust and knee flexion/extension so early bodyweight-relative features are not limited to powerlifting lifts.
 
 ## Learning Methods
 

@@ -30,7 +30,7 @@ let package = Package(
     targets: [
         .executableTarget(name: "PT3MacPreviewApp", dependencies: ["PT3AppUI"]),
         .target(name: "PT3Core"),
-        .target(name: "PT3AppUI", dependencies: ["PT3Core", "StrongImportKit", "SupabaseSyncKit"]),
+        .target(name: "PT3AppUI", dependencies: ["PT3Core", "PT3HealthKitIntegration", "StrongImportKit", "SupabaseSyncKit"]),
         .target(name: "PT3HealthKitIntegration", dependencies: ["PT3Core"]),
         .target(name: "PT3WatchApp", dependencies: ["PT3Core"]),
         .target(name: "PT3TestingSupport", dependencies: ["PT3Core"]),

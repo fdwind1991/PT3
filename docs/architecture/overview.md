@@ -113,4 +113,6 @@ Profile setup is an input adapter, not a programming authority:
 5. `TrainingNormProfileService` creates weak profile-priors for early personalization.
 6. `ProfileLearningContext` and `AdaptiveProfileContext` pass that context to learning/adaptive engines.
 
+Settings links to profile editing through the same setup flow. The app environment injects the profile HealthKit importer so iOS can request profile fields after a user action while previews and unsupported platforms stay no-op/manual.
+
 Gender identity is not used for strength standards. Training-norm sex is optional and affects only normalized scores, never raw performance or hard-coded split decisions.

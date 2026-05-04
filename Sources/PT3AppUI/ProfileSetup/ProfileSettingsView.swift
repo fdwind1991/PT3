@@ -3,14 +3,32 @@ import SwiftUI
 import PT3Core
 
 public struct ProfileSettingsView: View {
+    @State private var isEditingProfile = false
     public var profile: UserProfile
+    private let healthKitImporter: any HealthKitProfileImporting
+    private let onSave: (UserProfile) -> Void
 
-    public init(profile: UserProfile) {
+    public init(
+        profile: UserProfile,
+        healthKitImporter: any HealthKitProfileImporting = UnavailableHealthKitProfileImportService(),
+        onSave: @escaping (UserProfile) -> Void = { _ in }
+    ) {
         self.profile = profile
+        self.healthKitImporter = healthKitImporter
+        self.onSave = onSave
     }
 
     public var body: some View {
         Form {
+            Section {
+                Button {
+                    isEditingProfile = true
+                } label: {
+                    Label("Profiel aanpassen", systemImage: "pencil")
+                }
+                Text("Je kunt alles overslaan of later wijzigen. Trainingsnormen worden alleen gebruikt voor kracht-normalisatie.")
+                    .foregroundStyle(.secondary)
+            }
             Section("Basisgegevens") {
                 LabeledContent("Naam", value: profile.displayName)
                 LabeledContent("Trainingsniveau", value: profile.trainingExperience.rawValue)
@@ -27,6 +45,13 @@ public struct ProfileSettingsView: View {
             }
         }
         .navigationTitle("Profiel")
+        .sheet(isPresented: $isEditingProfile) {
+            ProfileSetupFlowView(
+                initialProfile: profile,
+                healthKitImporter: healthKitImporter,
+                onSave: onSave
+            )
+        }
     }
 }
 #endif
