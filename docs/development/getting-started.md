@@ -28,6 +28,15 @@ swift test --filter SupabaseLiveSmokeTests
 
 Live smoke tests require `SUPABASE_ENABLE_SYNC=true`, `PT3_ENABLE_LIVE_SUPABASE_TESTS=true`, Supabase URL/key config and test-user credentials. A `404` from a PT3 table means migrations are not yet applied to the configured remote project and must not be counted as RLS success. `invalid_credentials` means the configured test users cannot sign in yet; authenticated RLS and workout sync remain unproven until valid confirmed test users are available.
 
+Production workout batch smoke tests are separate and require the deployed `sync-workout-batch` function:
+
+```sh
+set -a
+source .env.local
+set +a
+PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true swift test --filter ProductionWorkoutSyncLiveTests
+```
+
 6. Run the current SwiftUI app shell on macOS for local preview:
 
 ```sh

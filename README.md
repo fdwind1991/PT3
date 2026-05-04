@@ -29,7 +29,7 @@ PPL x2 is the bootstrap template for early data collection. The long-term produc
 - `Sources/ExerciseBiomechanicsSeedKit`: exercise, biomechanics and stimulus seed database.
 - `Sources/AdaptiveTrainingOS`: daily adaptive training, cardio, interference and response modeling.
 - `Sources/PersonalizedLearningKit`: local-first personalization and guarded learning models.
-- `Sources/SupabaseSyncKit`: optional async Supabase sync queue, consent gates, DTO mappers, retry/backoff and conflict resolution.
+- `Sources/SupabaseSyncKit`: optional async Supabase sync queue, production workout batch sync, consent gates, DTO mappers, retry/backoff and conflict resolution.
 - `Sources/ServerAnalysisKit`: Swift wrappers and rule-based validators for backend analysis, audit and Edge Function calls.
 - `Sources/PT3HealthKitIntegration`: privacy-first HealthKit adapters.
 - `Sources/PT3WatchApp`: compact watch logging and connectivity.
@@ -39,7 +39,7 @@ PPL x2 is the bootstrap template for early data collection. The long-term produc
 - `PT3.xcodeproj`: shared iOS/watchOS simulator project wired to the SwiftPM modules.
 - `Tests`: unit tests for logic modules.
 - `docs`: product, architecture, science, development, agent and ADR documentation.
-- `supabase`: SQL migrations, RLS policies and Edge Function scaffolds for the optional backend.
+- `supabase`: SQL migrations, RLS policies and Edge Functions for the optional backend.
 
 ## Quick Start
 
@@ -76,6 +76,7 @@ Use `xcrun simctl list devices available` first and replace simulator names with
 - Focused Supabase sync tests: `swift test --filter SupabaseSyncKitTests`
 - Opt-in live Supabase smoke tests: source ignored Supabase env first, ensure `SUPABASE_ENABLE_SYNC=true`, then run `swift test --filter SupabaseLiveSmokeTests`
 - Opt-in live server analysis smoke tests: source ignored Supabase env first, ensure analysis functions are deployed, then run `PT3_ENABLE_LIVE_ANALYSIS_TESTS=true swift test --filter ServerAnalysisLiveSmokeTests`
+- Opt-in live production workout batch tests: source ignored Supabase env first, ensure `PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true`, then run `swift test --filter ProductionWorkoutSyncLiveTests`
 - Full package test run: `swift test`
 - macOS app shell preview: `scripts/run-mac-preview.sh`
 - iOS simulator build: `xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -destination 'platform=iOS Simulator,name=<available iPhone>' build`
@@ -83,13 +84,14 @@ Use `xcrun simctl list devices available` first and replace simulator names with
 
 ## CI
 
-The default GitHub Actions workflow runs governance checks, committed-whitespace checks, static secret checks, Supabase migration/RLS static validation, `swift build` and `swift test`. Live Supabase and live server analysis smoke tests do not run on push or pull request events. They are available only through manual `workflow_dispatch` with GitHub Secrets configured.
+The default GitHub Actions workflow runs governance checks, committed-whitespace checks, static secret checks, Supabase migration/RLS static validation, `swift build` and `swift test`. Live Supabase, live server analysis and live production workout batch smoke tests do not run on push or pull request events. They are available only through manual `workflow_dispatch` with GitHub Secrets configured.
 
 ## Documentation Index
 
 - Agent instructions: [AGENTS.md](AGENTS.md)
 - Product docs: [docs/project](docs/project)
 - Architecture docs: [docs/architecture](docs/architecture)
+- Production workout batch sync: [docs/architecture/production-workout-batch-sync.md](docs/architecture/production-workout-batch-sync.md)
 - Science docs: [docs/science](docs/science)
 - Development workflow: [docs/development](docs/development)
 - Agent workflow and logs: [docs/agents](docs/agents)
@@ -107,7 +109,7 @@ Supabase sync is optional and disabled when config is missing. The app uses only
 
 Live Supabase smoke tests require local ignored environment values for `PT3_TEST_SUPABASE_EMAIL` and `PT3_TEST_SUPABASE_PASSWORD`. A second test user can be added through `PT3_TEST_SUPABASE_EMAIL_2` and `PT3_TEST_SUPABASE_PASSWORD_2` for cross-user RLS validation.
 
-As of 2026-05-04, the linked Supabase project has migrations 000001-000009 applied on both local and remote. `SupabaseLiveSmokeTests` passes against the remote database, covering Auth sign-in, unauthenticated RLS denial, own-row RLS, optional cross-user RLS when both users are configured, workout batch sync and duplicate-batch idempotency. `ServerAnalysisLiveSmokeTests` passes against deployed analysis Edge Functions for data quality scanning, server recompute, recommendation audit and outcome labeling.
+As of 2026-05-04, the linked Supabase project has migrations 000001-000011 applied on both local and remote. `SupabaseLiveSmokeTests` passes against the remote database, covering Auth sign-in, unauthenticated RLS denial, own-row RLS, optional cross-user RLS when both users are configured, workout batch sync and duplicate-batch idempotency. `ProductionWorkoutSyncLiveTests` passes against the deployed `sync-workout-batch` Edge Function, proving transaction-backed batch processing, remote ID mappings, sync batch logs, mutation receipts, analytics invalidation and duplicate-batch idempotency. `ServerAnalysisLiveSmokeTests` passes against deployed analysis Edge Functions for data quality scanning, server recompute, recommendation audit and outcome labeling.
 
 ## Project Status
 

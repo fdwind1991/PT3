@@ -1,5 +1,63 @@
 # Agent Session Log
 
+## Session 2026-05-04 — Production workout batch sync
+
+### Goal
+
+- Make workout sync production-reliable with transaction-backed Supabase batch processing.
+
+### Inputs read
+
+- `AGENTS.md`
+- Supabase backend, async workout sync, sync architecture, server analysis, data quality, security/privacy, Supabase setup, secrets and testing docs.
+- Existing SupabaseSyncKit queue, repository, REST client and live smoke tests.
+
+### Changes made
+
+- Added migrations 000010-000011 for batch runs, entity mappings, sync error logs, batch entities and receipt idempotency alignment.
+- Implemented `pt3_sync_workout_batch(payload)` to process session, exercise and set rows transactionally under `auth.uid()`.
+- Replaced `sync-workout-batch` with an authenticated Edge Function that calls the RPC and returns structured success, duplicate or validation-error responses.
+- Extended SupabaseSyncKit with production batch payload/response models, Edge Function/RPC invocation, remote mapping storage and batch-aware queue handling.
+- Added opt-in `ProductionWorkoutSyncLiveTests` and expanded unit/static coverage.
+- Updated CI/docs to keep live production batch tests manual-only and secret-safe.
+
+### Files touched
+
+- `Sources/SupabaseSyncKit/**`
+- `Tests/SupabaseSyncKitTests/**`
+- `supabase/migrations/000010_production_workout_batch_sync.sql`
+- `supabase/migrations/000011_workout_batch_receipt_idempotency_keys.sql`
+- `supabase/functions/sync-workout-batch/**`
+- Supabase backend, sync, security, testing, work-log, risk-log and README documentation.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `swift test --filter SupabaseSyncKitTests`
+- `set -a; source .env.local; set +a; swift test --filter SupabaseLiveSmokeTests`
+- `set -a; source .env.local; set +a; PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true swift test --filter ProductionWorkoutSyncLiveTests`
+- `git diff --check`
+- `supabase db push --dry-run`
+- `supabase db push`
+- `supabase functions deploy sync-workout-batch --use-api`
+
+### Decisions
+
+- Production workout sync should prefer Edge Function plus transactional RPC.
+- Direct RLS upsert remains a development fallback, not the production batch path.
+- Batch sync does not enable HealthKit-derived or personalization cloud sync consent.
+- Function/RPC observability is count/status/error-class based and does not log secrets or raw workout payloads.
+
+### Issues / risks
+
+- Remote mapping persistence still needs a SwiftData-backed repository when app persistence is finalized.
+- The production batch endpoint currently covers workout sessions, exercises and sets only.
+
+### Next recommended action
+
+- Wire durable remote mapping persistence and add a non-UI background sync scheduler boundary.
+
 ## Session 2026-05-04 — Strong import Settings workflow
 
 ### Goal

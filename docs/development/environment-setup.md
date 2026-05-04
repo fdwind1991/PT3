@@ -28,6 +28,8 @@ Local values belong in ignored files such as `.env.local`, `Config/Supabase.loca
 
 `SUPABASE_ENABLE_SYNC` must be `true` or `false`; quotes and surrounding whitespace are tolerated. The committed Xcode project still compiles without `Config/Supabase.local.xcconfig`, and local config values must not be copied into `project.pbxproj`.
 
+Live backend smoke tests are opt-in. `PT3_ENABLE_LIVE_SUPABASE_TESTS=true` enables Auth/RLS sync smoke, `PT3_ENABLE_LIVE_ANALYSIS_TESTS=true` enables server analysis smoke, and `PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true` enables the production `sync-workout-batch` smoke. These flags belong only in ignored local files, shell environment or GitHub Secrets for manual workflows.
+
 For shell-based live tests, keep `.env.local` in shell-safe assignment form such as `KEY='value'`. Do not use spaces around `=`, multiline values, unclosed quotes or inline comments after secret values.
 
 Never place a service-role key in app config.

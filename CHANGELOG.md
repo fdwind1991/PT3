@@ -35,6 +35,9 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - Supabase analysis migrations 000005-000009 for analysis runs, data quality reports, recommendation audits, outcomes, feature snapshots and invalidation queue.
 - Server analysis Edge Functions for health, data quality scan, user analytics recompute, recommendation audit and outcome labeling.
 - Live server analysis smoke tests for deployed Edge Functions.
+- Production workout batch sync migration/RPC with batch runs, entity mappings, sync error logs, batch entities and analytics invalidation.
+- Real `sync-workout-batch` Edge Function backed by authenticated JWT and transactional RPC processing.
+- Live production workout batch smoke tests for transaction-backed sync, remote mappings, mutation receipts, analytics invalidation and duplicate-batch idempotency.
 
 ### Changed
 
@@ -44,11 +47,14 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - `PPLABTemplateGenerator` now uses an explicit `@Sendable` default exercise-ID closure to avoid Swift concurrency warnings without changing template behavior.
 - CI now runs full SwiftPM validation by default and keeps live Supabase smoke tests manual-only through GitHub Secrets.
 - CI now keeps live server analysis smoke tests manual-only through GitHub Secrets.
+- Workout batch sync now prefers the production Edge Function/RPC path, with direct RLS upsert retained as a development fallback.
+- CI now keeps live production workout batch smoke tests manual-only through GitHub Secrets.
 
 ### Fixed
 
 - Local `.env.local` sync flag was corrected to a parseable enabled value without committing local config.
 - Ignored `.env.local` was rewritten into shell-safe `KEY='value'` assignments so live tests can source it without parse errors.
 - Remote `SupabaseLiveSmokeTests` now pass for Auth, RLS and workout batch sync/idempotency.
+- Production `sync-workout-batch` now returns structured validation failures instead of scaffold-only not-implemented responses.
 
 ### Removed

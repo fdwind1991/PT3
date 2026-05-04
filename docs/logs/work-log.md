@@ -4,6 +4,48 @@
 
 ### Summary
 
+- Added production workout batch sync with transactional Supabase RPC processing.
+- Replaced the `sync-workout-batch` scaffold with a real authenticated Edge Function that calls `pt3_sync_workout_batch`.
+- Added batch run logs, batch entity rows, remote entity mappings, sync error logs and analytics invalidation after successful workout sync.
+- Added live production workout batch smoke tests for remote mappings, mutation receipts, analytics invalidation and duplicate-batch idempotency.
+
+### Files changed
+
+- `Sources/SupabaseSyncKit/**`
+- `Tests/SupabaseSyncKitTests/**`
+- `supabase/migrations/000010_production_workout_batch_sync.sql`
+- `supabase/migrations/000011_workout_batch_receipt_idempotency_keys.sql`
+- `supabase/functions/sync-workout-batch/**`
+- Supabase sync, security, testing, CI and architecture documentation.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `swift test --filter SupabaseSyncKitTests`
+- `set -a; source .env.local; set +a; swift test --filter SupabaseLiveSmokeTests`
+- `set -a; source .env.local; set +a; PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true swift test --filter ProductionWorkoutSyncLiveTests`
+- `supabase db push --dry-run`
+- `supabase db push`
+- `supabase functions deploy sync-workout-batch --use-api`
+
+### Decisions made
+
+- Prefer the Edge Function/RPC path for production workout batches.
+- Keep direct RLS upsert available only as a development/debug fallback.
+- Keep batch sync separate from HealthKit-derived and personalization cloud sync consent.
+- Use a follow-up migration to align production mutation receipt keys with the existing queue idempotency convention after 000010 had already been pushed remotely.
+
+### Risks / follow-up
+
+- Durable SwiftData-backed remote mapping persistence remains a follow-up.
+- The production batch endpoint currently covers workout sessions, exercises and sets; other entity types continue through existing queue paths.
+- No remote Git push was performed.
+
+## 2026-05-04
+
+### Summary
+
 - Added a Settings > Data workflow for Strong CSV imports.
 - Added explicit automatic exercise mapping rows to `StrongImportPreview`.
 - Added an apply path that appends only new imported sessions to local app state and skips duplicate session IDs.

@@ -28,6 +28,7 @@ HealthKit data must not be synced unless the user explicitly enables it.
 - `SyncQueueWorkoutObserver` converts those events to queue items and never blocks the local write path.
 - `WorkoutLoggingService` can be initialized with persistence observers so session, exercise, set and finish writes queue sync work from the concrete workout logging lifecycle while preserving local-first behavior.
 - `SUPABASE_ENABLE_SYNC` accepts only `true` or `false` after trimming whitespace and surrounding quotes. Invalid values disable sync safely and produce only non-secret diagnostic messages.
+- Finished workout batches use the production `sync-workout-batch` Edge Function and transactional `pt3_sync_workout_batch` RPC as the preferred remote path.
 
 ## Tables Synced
 
@@ -71,4 +72,10 @@ Optional cross-user RLS checks use:
 
 Without those values, live tests skip and the normal suite remains green.
 
-On 2026-05-04, the linked remote project showed local/remote migration parity for 000001-000009. `SupabaseLiveSmokeTests` passed against the remote database, proving Auth sign-in, unauthenticated RLS denial, own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency. `ServerAnalysisLiveSmokeTests` passed against deployed analysis Edge Functions.
+On 2026-05-04, the linked remote project showed local/remote migration parity for 000001-000011. `SupabaseLiveSmokeTests` passed against the remote database, proving Auth sign-in, unauthenticated RLS denial, own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency. `ServerAnalysisLiveSmokeTests` passed against deployed analysis Edge Functions.
+
+Production workout batch smoke tests additionally require:
+
+- `PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true`
+
+On 2026-05-04, local/remote migration parity was extended through 000011. `ProductionWorkoutSyncLiveTests` passed against the deployed `sync-workout-batch` Edge Function, proving transaction-backed session/exercise/set sync, remote mappings, batch logs, mutation receipts, analytics invalidation and duplicate-batch idempotency.

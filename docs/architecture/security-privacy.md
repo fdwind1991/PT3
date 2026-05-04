@@ -49,6 +49,7 @@ The app must avoid medical, diagnostic or treatment claims.
 - Live smoke tests must use normal Supabase Auth test users, never service-role keys.
 - Live test rows are marked with `pt3_sync_smoke_test` and cleaned up through soft delete.
 - Live Auth diagnostics may report only status/error classes such as `invalid_credentials`; they must not print emails, passwords, keys or tokens.
+- Production workout batch sync logs only batch status, entity counts, duration, retryability and structured error classes. It must not print bearer tokens, publishable keys, full raw workout payloads, HealthKit samples or private workout notes.
 
 ## Server Analysis Privacy
 

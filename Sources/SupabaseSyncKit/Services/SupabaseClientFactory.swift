@@ -4,7 +4,19 @@ import PT3Core
 public protocol SupabaseClientProtocol: Sendable {
     var isEnabled: Bool { get }
     func upsertRawJSON(_ payloads: [Data], table: String, authToken: String) async throws -> RemoteUpsertResult
+    func invokeFunction(_ name: String, payload: Data, authToken: String) async throws -> SupabaseHTTPResult
+    func callRPC(_ name: String, payload: Data, authToken: String) async throws -> SupabaseHTTPResult
     func healthCheck() async -> Bool
+}
+
+public struct SupabaseHTTPResult: Equatable, Sendable {
+    public var data: Data
+    public var statusCode: Int
+
+    public init(data: Data, statusCode: Int) {
+        self.data = data
+        self.statusCode = statusCode
+    }
 }
 
 public struct DisabledSupabaseClient: SupabaseClientProtocol {
@@ -13,6 +25,14 @@ public struct DisabledSupabaseClient: SupabaseClientProtocol {
     public init() {}
 
     public func upsertRawJSON(_ payloads: [Data], table: String, authToken: String) async throws -> RemoteUpsertResult {
+        throw SupabaseSyncError.syncDisabled
+    }
+
+    public func invokeFunction(_ name: String, payload: Data, authToken: String) async throws -> SupabaseHTTPResult {
+        throw SupabaseSyncError.syncDisabled
+    }
+
+    public func callRPC(_ name: String, payload: Data, authToken: String) async throws -> SupabaseHTTPResult {
         throw SupabaseSyncError.syncDisabled
     }
 
@@ -64,6 +84,46 @@ public struct SupabaseRESTClient: SupabaseClientProtocol {
             throw SupabaseSyncError.remoteRejected("Supabase upsert rejected with status \(httpResponse.statusCode).")
         }
         return RemoteUpsertResult(acceptedIdempotencyKeys: [], serverTime: Date())
+    }
+
+    public func invokeFunction(_ name: String, payload: Data, authToken: String) async throws -> SupabaseHTTPResult {
+        guard configuration.syncEnabled, let baseURL = configuration.url, let publishableKey = configuration.publishableKey else {
+            throw SupabaseSyncError.missingConfiguration
+        }
+
+        let url = baseURL.appendingPathComponent("functions/v1/\(name)")
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue(publishableKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(authToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = payload
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw SupabaseSyncError.networkUnavailable
+        }
+        return SupabaseHTTPResult(data: data, statusCode: httpResponse.statusCode)
+    }
+
+    public func callRPC(_ name: String, payload: Data, authToken: String) async throws -> SupabaseHTTPResult {
+        guard configuration.syncEnabled, let baseURL = configuration.url, let publishableKey = configuration.publishableKey else {
+            throw SupabaseSyncError.missingConfiguration
+        }
+
+        let url = baseURL.appendingPathComponent("rest/v1/rpc/\(name)")
+        var request = URLRequest(url: url)
+        request.httpMethod = "POST"
+        request.setValue(publishableKey, forHTTPHeaderField: "apikey")
+        request.setValue("Bearer \(authToken)", forHTTPHeaderField: "Authorization")
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpBody = Data("{\"payload\":\(String(data: payload, encoding: .utf8) ?? "{}")}".utf8)
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse else {
+            throw SupabaseSyncError.networkUnavailable
+        }
+        return SupabaseHTTPResult(data: data, statusCode: httpResponse.statusCode)
     }
 
     public func healthCheck() async -> Bool {

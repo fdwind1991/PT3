@@ -50,7 +50,12 @@ public struct WorkoutSyncSmokeTestService: Sendable {
             clientIds: workout.exercises.flatMap { $0.actualSets.map(\.syncMetadata.clientGeneratedId) },
             accessToken: authSession.accessToken
         )
-        let receiptCount = try await receiptCount(for: firstResult.acceptedIdempotencyKeys, accessToken: authSession.accessToken)
+        let receiptCount = try await receiptCount(
+            forClientIds: [workout.syncMetadata.clientGeneratedId]
+                + workout.exercises.map(\.id)
+                + workout.exercises.flatMap { $0.actualSets.map(\.syncMetadata.clientGeneratedId) },
+            accessToken: authSession.accessToken
+        )
 
         try await cleanup(workout: workout, accessToken: authSession.accessToken)
 
@@ -96,14 +101,13 @@ public struct WorkoutSyncSmokeTestService: Sendable {
         return try decoder.decode([SupabaseRemoteRow].self, from: data)
     }
 
-    private func receiptCount(for keys: [String], accessToken: String) async throws -> Int {
-        guard !keys.isEmpty else { return 0 }
-        let quoted = keys.map { "\"\($0)\"" }.joined(separator: ",")
+    private func receiptCount(forClientIds clientIds: [EntityID], accessToken: String) async throws -> Int {
+        guard !clientIds.isEmpty else { return 0 }
         let (data, response) = try await restClient.request(
             method: "GET",
             path: "rest/v1/sync_mutation_receipts",
             queryItems: [
-                URLQueryItem(name: "idempotency_key", value: "in.(\(quoted))"),
+                URLQueryItem(name: "entity_client_id", value: "in.(\(clientIds.joined(separator: ",")))"),
                 URLQueryItem(name: "select", value: "id,user_id")
             ],
             accessToken: accessToken

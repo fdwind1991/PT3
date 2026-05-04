@@ -59,8 +59,17 @@ set +a
 PT3_ENABLE_LIVE_ANALYSIS_TESTS=true swift test --filter ServerAnalysisLiveSmokeTests
 ```
 
+Live production workout batch smoke tests are opt-in and require the deployed `sync-workout-batch` Edge Function:
+
+```sh
+set -a
+source .env.local
+set +a
+PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS=true swift test --filter ProductionWorkoutSyncLiveTests
+```
+
 If the full test suite is red for known existing failures, report the exact failing tests and run the focused tests for the area changed.
 
 ## CI Policy
 
-Default CI runs `swift build`, `swift test`, committed-whitespace checks, static secret checks and Supabase migration/RLS static validation. Live Supabase and live server analysis smoke tests run only through manual workflow dispatch with GitHub Secrets, never on normal push or pull request events.
+Default CI runs `swift build`, `swift test`, committed-whitespace checks, static secret checks and Supabase migration/RLS static validation. Live Supabase, live server analysis and live production workout batch smoke tests run only through manual workflow dispatch with GitHub Secrets, never on normal push or pull request events.

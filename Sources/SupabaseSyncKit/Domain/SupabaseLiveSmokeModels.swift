@@ -3,6 +3,7 @@ import PT3Core
 
 public struct SupabaseLiveSmokeConfiguration: Sendable {
     public var enabled: Bool
+    public var productionWorkoutBatchEnabled: Bool
     public var primaryEmail: String?
     public var primaryPassword: String?
     public var secondaryEmail: String?
@@ -10,6 +11,7 @@ public struct SupabaseLiveSmokeConfiguration: Sendable {
 
     public init(environment: [String: String] = ProcessInfo.processInfo.environment) {
         self.enabled = environment["PT3_ENABLE_LIVE_SUPABASE_TESTS"]?.lowercased() == "true"
+        self.productionWorkoutBatchEnabled = environment["PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS"]?.lowercased() == "true"
         self.primaryEmail = environment["PT3_TEST_SUPABASE_EMAIL"]
         self.primaryPassword = environment["PT3_TEST_SUPABASE_PASSWORD"]
         self.secondaryEmail = environment["PT3_TEST_SUPABASE_EMAIL_2"]

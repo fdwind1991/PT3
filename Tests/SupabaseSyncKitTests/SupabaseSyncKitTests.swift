@@ -238,6 +238,127 @@ final class SupabaseSyncKitTests: XCTestCase {
         XCTAssertTrue(batch.idempotencyKeys.contains("user-1:workoutSet:set-client-1:upsert"))
     }
 
+    func testProductionWorkoutBatchPayloadContainsParentChildIdsAndNoHealthKitData() throws {
+        let session = makeWorkoutSession()
+        let service = WorkoutBatchSyncService(remoteRepository: RecordingRemoteSyncRepository())
+
+        let payload = service.buildBatchPayload(session: session, deviceId: "test-device", sentAt: Date(timeIntervalSince1970: 300))
+        let encoded = try JSONEncoder.pt3SupabaseTestEncoder.encode(payload)
+        let json = try XCTUnwrap(String(data: encoded, encoding: .utf8))
+
+        XCTAssertEqual(payload.session.clientGeneratedId, "session-client-1")
+        XCTAssertEqual(payload.exercises.first?.sessionClientId, "session-client-1")
+        XCTAssertEqual(payload.sets.first?.workoutExerciseClientId, "exercise-row-1")
+        XCTAssertEqual(payload.idempotencyKey, "user-1:workoutBatch:session-client-1:upsert")
+        XCTAssertTrue(payload.entityIdempotencyKeys.contains("user-1:workoutSet:set-client-1:upsert"))
+        XCTAssertFalse(json.contains("healthkit"))
+        XCTAssertFalse(json.contains("rawSamples"))
+    }
+
+    func testWorkoutBatchSucceededAndDuplicateResponsesMarkQueueSucceededAndStoreMappings() async throws {
+        let repository = InMemoryLocalSyncQueueRepository()
+        let queue = SyncQueueService(repository: repository)
+        let mappingStore = InMemoryRemoteEntityMappingStore()
+        let service = WorkoutBatchSyncService(remoteRepository: RecordingRemoteSyncRepository(), mappingStore: mappingStore)
+        let session = makeWorkoutSession()
+        let consent = SyncConsentState(workoutSyncEnabled: true)
+
+        _ = try await queue.enqueueWorkoutSession(session, consent: consent)
+        _ = try await queue.enqueueWorkoutExercise(session.exercises[0], userId: session.userId, sessionClientId: session.syncMetadata.clientGeneratedId, consent: consent)
+        _ = try await queue.enqueueWorkoutSet(session.exercises[0].actualSets[0], userId: session.userId, consent: consent)
+        let items = await queue.batchableWorkoutItems(for: session)
+
+        let response = WorkoutBatchSyncResponse(
+            status: .duplicate,
+            batchId: "batch-1",
+            remoteMappings: [
+                RemoteEntityMapping(entityType: "workoutSession", clientGeneratedId: "session-client-1", remoteId: "remote-session-1")
+            ]
+        )
+        await service.handleBatchResponse(response, queueItems: items, queueService: queue, now: Date(timeIntervalSince1970: 400))
+
+        let stored = await repository.allItems()
+        let mapping = await mappingStore.mapping(entityType: "workoutSession", clientGeneratedId: "session-client-1")
+        XCTAssertTrue(stored.allSatisfy { $0.status == .succeeded })
+        XCTAssertEqual(mapping?.remoteId, "remote-session-1")
+    }
+
+    func testWorkoutBatchValidationErrorMarksQueueFailedWithoutRetry() async throws {
+        let repository = InMemoryLocalSyncQueueRepository()
+        let queue = SyncQueueService(repository: repository)
+        let service = WorkoutBatchSyncService(remoteRepository: RecordingRemoteSyncRepository())
+        let session = makeWorkoutSession()
+        let consent = SyncConsentState(workoutSyncEnabled: true)
+
+        let result = try await queue.enqueueWorkoutSet(session.exercises[0].actualSets[0], userId: session.userId, consent: consent)
+        let response = WorkoutBatchSyncResponse(
+            status: .failed,
+            errors: [WorkoutBatchSyncIssue(scope: "validation", code: "negative_reps", message: "Invalid reps.", retryable: false)]
+        )
+
+        await service.handleBatchResponse(response, queueItems: [result.item], queueService: queue, now: Date(timeIntervalSince1970: 500))
+
+        let storedItem = await repository.item(id: result.item.id)
+        let stored = try XCTUnwrap(storedItem)
+        XCTAssertEqual(stored.status, .failed)
+        XCTAssertEqual(stored.attemptCount, 1)
+        XCTAssertEqual(stored.lastError, "negative_reps")
+    }
+
+    func testWorkoutBatchNetworkErrorKeepsQueueRetryablePending() async throws {
+        let repository = InMemoryLocalSyncQueueRepository()
+        let queue = SyncQueueService(repository: repository)
+        let remote = RecordingRemoteSyncRepository(batchError: SupabaseSyncError.remoteRetryableFailure("server_500"))
+        let auth = SupabaseAuthService(initialState: .authenticated(userId: "user-1", accessToken: "token"))
+        let sync = SupabaseSyncService(queueService: queue, remoteRepository: remote, authProvider: auth)
+        let session = makeWorkoutSession()
+        let consent = SyncConsentState(workoutSyncEnabled: true)
+        let now = Date(timeIntervalSince1970: 600)
+
+        _ = try await queue.enqueueWorkoutSession(session, consent: consent, now: now)
+        _ = await sync.flushWorkoutBatch(for: session, consent: consent, now: now)
+
+        let storedItems = await repository.allItems()
+        let stored = try XCTUnwrap(storedItems.first)
+        XCTAssertEqual(stored.status, .pending)
+        XCTAssertEqual(stored.attemptCount, 1)
+        XCTAssertGreaterThan(stored.nextAttemptAt, now)
+    }
+
+    func testWorkoutBatchUnauthenticatedMarksBatchItemsBlockedByAuth() async throws {
+        let repository = InMemoryLocalSyncQueueRepository()
+        let queue = SyncQueueService(repository: repository)
+        let remote = RecordingRemoteSyncRepository()
+        let auth = SupabaseAuthService(initialState: .unauthenticated)
+        let sync = SupabaseSyncService(queueService: queue, remoteRepository: remote, authProvider: auth)
+        let session = makeWorkoutSession()
+        let consent = SyncConsentState(workoutSyncEnabled: true)
+
+        _ = try await queue.enqueueWorkoutSession(session, consent: consent)
+        _ = await sync.flushWorkoutBatch(for: session, consent: consent)
+
+        let storedItems = await repository.allItems()
+        let stored = try XCTUnwrap(storedItems.first)
+        XCTAssertEqual(stored.status, .blockedByAuth)
+    }
+
+    func testBatchableWorkoutItemsIncludeOnlySameSessionChildren() async throws {
+        let repository = InMemoryLocalSyncQueueRepository()
+        let queue = SyncQueueService(repository: repository)
+        let consent = SyncConsentState(workoutSyncEnabled: true)
+        let session = makeWorkoutSession()
+
+        _ = try await queue.enqueueWorkoutSession(session, consent: consent)
+        _ = try await queue.enqueueWorkoutExercise(session.exercises[0], userId: session.userId, sessionClientId: session.syncMetadata.clientGeneratedId, consent: consent)
+        _ = try await queue.enqueueWorkoutSet(session.exercises[0].actualSets[0], userId: session.userId, consent: consent)
+        _ = try await queue.enqueueWorkoutSet(makeWorkoutSet(clientId: "other-set"), userId: session.userId, consent: consent)
+
+        let batchItems = await queue.batchableWorkoutItems(for: session)
+
+        XCTAssertEqual(batchItems.count, 3)
+        XCTAssertFalse(batchItems.contains { $0.entityClientId == "other-set" })
+    }
+
     func testFlushFailureLeavesQueuePendingWithRetry() async throws {
         let repository = InMemoryLocalSyncQueueRepository()
         let queue = SyncQueueService(repository: repository)
@@ -303,6 +424,7 @@ final class SupabaseSyncKitTests: XCTestCase {
         let schema = try String(contentsOf: root.appendingPathComponent("supabase/migrations/000001_init_pt3_schema.sql"))
         let indexes = try String(contentsOf: root.appendingPathComponent("supabase/migrations/000003_indexes.sql"))
         let rpc = try String(contentsOf: root.appendingPathComponent("supabase/migrations/000004_sync_rpc.sql"))
+        let productionBatch = try String(contentsOf: root.appendingPathComponent("supabase/migrations/000010_production_workout_batch_sync.sql"))
         XCTAssertTrue(rls.contains("enable row level security"))
         XCTAssertTrue(rls.contains("auth.uid()"))
         XCTAssertTrue(rls.contains("profiles_select_own"))
@@ -314,8 +436,15 @@ final class SupabaseSyncKitTests: XCTestCase {
         XCTAssertTrue(schema.contains("sync_mutation_receipts"))
         XCTAssertTrue(indexes.contains("workout_sessions_user_started_at_idx"))
         XCTAssertTrue(rpc.contains("pt3_record_sync_receipt"))
+        XCTAssertTrue(productionBatch.contains("sync_batch_runs"))
+        XCTAssertTrue(productionBatch.contains("sync_entity_mappings"))
+        XCTAssertTrue(productionBatch.contains("sync_error_logs"))
+        XCTAssertTrue(productionBatch.contains("sync_batch_entities"))
+        XCTAssertTrue(productionBatch.contains("pt3_sync_workout_batch"))
+        XCTAssertTrue(productionBatch.contains("auth.uid()"))
+        XCTAssertTrue(productionBatch.contains("analytics_invalidation_queue"))
 
-        let appSources = try shell("rg -n \"service[_ -]?role|SERVICE_ROLE\" Sources Config .env.example supabase/.env.example || true", at: root)
+        let appSources = try shell("rg -n \"service[_ -]?role|SERVICE_ROLE\" Sources Config .env.example supabase/.env.example supabase/functions || true", at: root)
         XCTAssertTrue(appSources.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
@@ -421,11 +550,20 @@ final class SupabaseSyncKitTests: XCTestCase {
 
 private actor RecordingRemoteSyncRepository: RemoteSyncRepository {
     private let shouldFail: Bool
+    private let batchError: SupabaseSyncError?
+    private let batchResponse: WorkoutBatchSyncResponse?
     private(set) var receivedQueueItems: [SyncQueueItem] = []
     private(set) var receivedBatches: [WorkoutSyncBatch] = []
+    private(set) var receivedProductionPayloads: [WorkoutBatchSyncPayload] = []
 
-    init(shouldFail: Bool = false) {
+    init(
+        shouldFail: Bool = false,
+        batchError: SupabaseSyncError? = nil,
+        batchResponse: WorkoutBatchSyncResponse? = nil
+    ) {
         self.shouldFail = shouldFail
+        self.batchError = batchError
+        self.batchResponse = batchResponse
     }
 
     func upsertQueueItems(_ items: [SyncQueueItem], authState: AuthSyncState) async throws -> RemoteUpsertResult {
@@ -438,5 +576,27 @@ private actor RecordingRemoteSyncRepository: RemoteSyncRepository {
         if shouldFail { throw SupabaseSyncError.networkUnavailable }
         receivedBatches.append(batch)
         return RemoteUpsertResult(acceptedIdempotencyKeys: batch.idempotencyKeys, serverTime: Date(timeIntervalSince1970: 200))
+    }
+
+    func syncWorkoutBatch(_ payload: WorkoutBatchSyncPayload, authState: AuthSyncState, route: WorkoutBatchSyncRoute) async throws -> WorkoutBatchSyncResponse {
+        if let batchError { throw batchError }
+        receivedProductionPayloads.append(payload)
+        if let batchResponse { return batchResponse }
+        return WorkoutBatchSyncResponse(
+            status: .succeeded,
+            batchId: payload.batchId,
+            remoteMappings: [
+                RemoteEntityMapping(entityType: "workoutSession", clientGeneratedId: payload.session.clientGeneratedId, remoteId: "remote-session-1")
+            ]
+        )
+    }
+}
+
+private extension JSONEncoder {
+    static var pt3SupabaseTestEncoder: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.sortedKeys]
+        return encoder
     }
 }

@@ -3,6 +3,7 @@ import Foundation
 public protocol RemoteSyncRepository: Sendable {
     func upsertQueueItems(_ items: [SyncQueueItem], authState: AuthSyncState) async throws -> RemoteUpsertResult
     func upsertWorkoutBatch(_ batch: WorkoutSyncBatch, authState: AuthSyncState) async throws -> RemoteUpsertResult
+    func syncWorkoutBatch(_ payload: WorkoutBatchSyncPayload, authState: AuthSyncState, route: WorkoutBatchSyncRoute) async throws -> WorkoutBatchSyncResponse
 }
 
 public struct SupabaseRemoteSyncRepository: RemoteSyncRepository {
@@ -47,6 +48,42 @@ public struct SupabaseRemoteSyncRepository: RemoteSyncRepository {
         return RemoteUpsertResult(acceptedIdempotencyKeys: batch.idempotencyKeys)
     }
 
+    public func syncWorkoutBatch(_ payload: WorkoutBatchSyncPayload, authState: AuthSyncState, route: WorkoutBatchSyncRoute = .edgeFunction) async throws -> WorkoutBatchSyncResponse {
+        guard client.isEnabled else { throw SupabaseSyncError.syncDisabled }
+        let token = try accessToken(from: authState)
+
+        switch route {
+        case .edgeFunction:
+            return try decodeWorkoutBatchResponse(
+                try await client.invokeFunction("sync-workout-batch", payload: encoder.encode(payload), authToken: token)
+            )
+        case .rpc:
+            return try decodeWorkoutBatchResponse(
+                try await client.callRPC("pt3_sync_workout_batch", payload: encoder.encode(payload), authToken: token)
+            )
+        case .directUpsertFallback:
+            let batch = WorkoutSyncBatch(
+                session: payload.session,
+                exercises: payload.exercises,
+                sets: payload.sets,
+                idempotencyKeys: payload.entityIdempotencyKeys
+            )
+            let result = try await upsertWorkoutBatch(batch, authState: authState)
+            return WorkoutBatchSyncResponse(
+                status: .succeeded,
+                batchId: payload.batchId,
+                remoteMappings: result.remoteIDMappings.map {
+                    RemoteEntityMapping(
+                        entityType: $0.entityType.rawValue,
+                        clientGeneratedId: $0.clientGeneratedId,
+                        remoteId: $0.remoteId,
+                        updatedAt: $0.serverUpdatedAt
+                    )
+                }
+            )
+        }
+    }
+
     private func upsertReceipts(for items: [SyncQueueItem], authToken: String) async throws {
         let receipts = items.map {
             SupabaseSyncMutationReceiptDTO(
@@ -78,6 +115,25 @@ public struct SupabaseRemoteSyncRepository: RemoteSyncRepository {
         case .error(let message):
             throw SupabaseSyncError.remoteRejected(message)
         }
+    }
+
+    private func decodeWorkoutBatchResponse(_ http: SupabaseHTTPResult) throws -> WorkoutBatchSyncResponse {
+        if http.statusCode == 401 || http.statusCode == 403 {
+            throw SupabaseSyncError.unauthenticated
+        }
+        if (500...599).contains(http.statusCode) {
+            throw SupabaseSyncError.remoteRetryableFailure("Workout batch server error \(http.statusCode).")
+        }
+
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let response = try decoder.decode(WorkoutBatchSyncResponse.self, from: http.data)
+
+        if (200...299).contains(http.statusCode) || http.statusCode == 400 {
+            return response
+        }
+
+        throw SupabaseSyncError.remoteRejected("Workout batch sync rejected with status \(http.statusCode).")
     }
 }
 

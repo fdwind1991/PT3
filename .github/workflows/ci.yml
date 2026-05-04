@@ -17,6 +17,11 @@ on:
         required: false
         default: false
         type: boolean
+      run_live_workout_batch:
+        description: "Run live production workout batch Edge Function smoke tests with GitHub Secrets"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   governance:
@@ -71,6 +76,8 @@ jobs:
           test -f supabase/migrations/000004_sync_rpc.sql
           test -f supabase/migrations/000005_analysis_engine.sql
           test -f supabase/migrations/000009_analysis_invalidation_queue.sql
+          test -f supabase/migrations/000010_production_workout_batch_sync.sql
+          test -f supabase/migrations/000011_workout_batch_receipt_idempotency_keys.sql
           grep -R "enable row level security" supabase/migrations
           grep -R "auth.uid()" supabase/migrations
 
@@ -186,3 +193,50 @@ jobs:
         run: |
           set -euo pipefail
           swift test --filter ServerAnalysisLiveSmokeTests
+
+  live-production-workout-batch-smoke:
+    name: Manual live production workout batch smoke
+    runs-on: macos-latest
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_workout_batch == true }}
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_ENABLE_SYNC: ${{ secrets.SUPABASE_ENABLE_SYNC }}
+      PT3_ENABLE_LIVE_SUPABASE_TESTS: ${{ secrets.PT3_ENABLE_LIVE_SUPABASE_TESTS }}
+      PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS: ${{ secrets.PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS }}
+      PT3_TEST_SUPABASE_EMAIL: ${{ secrets.PT3_TEST_SUPABASE_EMAIL }}
+      PT3_TEST_SUPABASE_PASSWORD: ${{ secrets.PT3_TEST_SUPABASE_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify required live workout batch secrets exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          required=(
+            SUPABASE_URL
+            SUPABASE_PUBLISHABLE_KEY
+            SUPABASE_ENABLE_SYNC
+            PT3_ENABLE_LIVE_SUPABASE_TESTS
+            PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS
+            PT3_TEST_SUPABASE_EMAIL
+            PT3_TEST_SUPABASE_PASSWORD
+          )
+          for name in "${required[@]}"; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf 'Missing required GitHub Secret: %s\n' "${missing[@]}"
+            exit 1
+          fi
+          echo "Required live production workout batch secrets are configured."
+
+      - name: Run live production workout batch smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          swift test --filter ProductionWorkoutSyncLiveTests

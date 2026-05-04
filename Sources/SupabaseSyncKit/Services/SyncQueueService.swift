@@ -108,6 +108,27 @@ public struct SyncQueueService: Sendable {
         await repository.pending(now: now)
     }
 
+    public func batchableWorkoutItems(for session: WorkoutSession, now: Date = Date()) async -> [SyncQueueItem] {
+        let pending = await repository.pending(now: now)
+        let sessionClientId = session.syncMetadata.clientGeneratedId
+        let exerciseClientIds = Set(session.exercises.map(\.id))
+        let setClientIds = Set(session.exercises.flatMap { $0.actualSets.map(\.syncMetadata.clientGeneratedId) })
+
+        return pending.filter { item in
+            guard item.userId == session.userId else { return false }
+            switch item.entityType {
+            case .workoutSession:
+                return item.entityClientId == sessionClientId
+            case .workoutExercise:
+                return exerciseClientIds.contains(item.entityClientId)
+            case .workoutSet:
+                return setClientIds.contains(item.entityClientId)
+            default:
+                return false
+            }
+        }
+    }
+
     public func markInFlight(_ item: SyncQueueItem, now: Date = Date()) async {
         var updated = item
         updated.status = .inFlight
@@ -123,6 +144,12 @@ public struct SyncQueueService: Sendable {
         await repository.upsert(updated)
     }
 
+    public func markSucceeded(_ items: [SyncQueueItem], now: Date = Date()) async {
+        for item in items {
+            await markSucceeded(item, now: now)
+        }
+    }
+
     public func markFailed(_ item: SyncQueueItem, error: Error, now: Date = Date()) async {
         var updated = item
         updated.attemptCount += 1
@@ -131,6 +158,27 @@ public struct SyncQueueService: Sendable {
         updated.lastError = String(describing: error)
         updated.updatedAt = now
         await repository.upsert(updated)
+    }
+
+    public func markFailed(_ items: [SyncQueueItem], error: Error, now: Date = Date()) async {
+        for item in items {
+            await markFailed(item, error: error, now: now)
+        }
+    }
+
+    public func markNonRetryableFailed(_ item: SyncQueueItem, reason: String, now: Date = Date()) async {
+        var updated = item
+        updated.attemptCount += 1
+        updated.status = .failed
+        updated.lastError = reason
+        updated.updatedAt = now
+        await repository.upsert(updated)
+    }
+
+    public func markNonRetryableFailed(_ items: [SyncQueueItem], reason: String, now: Date = Date()) async {
+        for item in items {
+            await markNonRetryableFailed(item, reason: reason, now: now)
+        }
     }
 
     public func markBlockedByAuth(_ item: SyncQueueItem, reason: String, now: Date = Date()) async {

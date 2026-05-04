@@ -22,6 +22,10 @@ Service-role and secret keys must never be stored in the app, Xcode config, Swif
 - `cardio_prescriptions`
 - `personalization_model_states`
 - `sync_mutation_receipts`
+- `sync_batch_runs`
+- `sync_entity_mappings`
+- `sync_error_logs`
+- `sync_batch_entities`
 - `analysis_runs`
 - `analysis_run_items`
 - `server_muscle_analytics_snapshots`
@@ -49,13 +53,13 @@ Static validation is covered by `SupabaseSyncKitTests`: migrations must exist, R
 
 Live validation is opt-in through `SupabaseLiveSmokeTests`. It signs in with ignored local test credentials, verifies unauthenticated writes are blocked, verifies an authenticated user can write/read their own rows, optionally verifies a second user cannot read/write the first user's rows, and performs a workout batch sync smoke test.
 
-As of 2026-05-04, Supabase CLI `2.95.4` is installed and the repository is linked to project `ohchhaebwiqoxqnsvfvp`. The local Supabase config uses Postgres major version 17 to match the linked project. `supabase migration list` shows local and remote migrations matched for 000001, 000002, 000003 and 000004.
+As of 2026-05-04, Supabase CLI `2.95.4` is installed and the repository is linked to project `ohchhaebwiqoxqnsvfvp`. The local Supabase config uses Postgres major version 17 to match the linked project. `supabase migration list` shows local and remote migrations matched for 000001 through 000011.
 
 `SUPABASE_ENABLE_SYNC` parsing accepts only trimmed/quoted `true` or `false` values and disables sync safely for invalid values. The ignored local `.env.local` file has been rewritten into shell-safe assignments and sources successfully without printing values.
 
-`SupabaseLiveSmokeTests` now passes against the linked remote database. The live proof covers Supabase Auth sign-in, unauthenticated RLS denial, authenticated own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency. No service-role key is used for these checks.
+`SupabaseLiveSmokeTests` now passes against the linked remote database. The live proof covers Supabase Auth sign-in, unauthenticated RLS denial, authenticated own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency. `ProductionWorkoutSyncLiveTests` passes against the deployed production batch function. No service-role key is used for these checks.
 
-In CI, live Supabase smoke tests and live server analysis smoke tests must remain manual-only through `workflow_dispatch` and GitHub Secrets. Default push and pull request CI runs static migration/RLS validation and package tests without backend credentials.
+In CI, live Supabase smoke tests, live server analysis smoke tests and live production workout batch smoke tests must remain manual-only through `workflow_dispatch` and GitHub Secrets. Default push and pull request CI runs static migration/RLS validation and package tests without backend credentials.
 
 ## Server Analysis
 
@@ -77,7 +81,7 @@ Client-generated IDs are authoritative for identity. Tables that sync client-cre
 
 ## Edge Functions
 
-`sync-workout-batch` is scaffolded for a future transactional batch endpoint. It currently validates that an Authorization header exists and returns a deliberate not-implemented response. MVP app sync uses direct RLS-protected REST upserts through authenticated user tokens.
+`sync-workout-batch` is the production workout batch endpoint. It requires a user JWT, trusts `auth.uid()` rather than payload `user_id`, calls `pt3_sync_workout_batch(payload)` and returns structured success, duplicate or validation-error results. It logs batch counts/status/duration through database rows and does not print tokens or raw workout payloads.
 
 `health` is a lightweight function scaffold for deployment checks.
 
@@ -93,6 +97,6 @@ Analysis Edge Functions are deployed for:
 
 - No production Supabase project URL/key is committed.
 - No service-role code path is implemented in app code.
-- Batch Edge Function transaction logic is intentionally deferred.
+- Batch sync is live for workout sessions, workout exercises and workout sets. SwiftData-backed durable remote mapping persistence is still a follow-up; current mapping storage is protocol-driven and test-backed.
 - Realtime subscriptions are out of scope for the initial sync layer.
 - Authenticated live smoke tests require valid confirmed Supabase Auth test users in ignored local env.

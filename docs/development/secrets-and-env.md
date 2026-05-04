@@ -39,6 +39,7 @@ The following variables are allowed only in ignored local files or shell environ
 - `SUPABASE_PUBLISHABLE_KEY`
 - `SUPABASE_ENABLE_SYNC`
 - `PT3_ENABLE_LIVE_SUPABASE_TESTS`
+- `PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS`
 - `PT3_TEST_SUPABASE_EMAIL`
 - `PT3_TEST_SUPABASE_PASSWORD`
 - `PT3_TEST_SUPABASE_EMAIL_2`
@@ -70,6 +71,10 @@ Default CI must not require secrets. Manual live backend smoke tests require the
 Manual live server analysis smoke tests also require:
 
 - `PT3_ENABLE_LIVE_ANALYSIS_TESTS`
+
+Manual live production workout batch smoke tests also require:
+
+- `PT3_ENABLE_LIVE_WORKOUT_BATCH_TESTS`
 
 Optional cross-user RLS checks use:
 

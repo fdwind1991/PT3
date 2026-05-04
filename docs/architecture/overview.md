@@ -75,12 +75,13 @@ Supabase is an optional backend, not a runtime dependency for workout logging:
 2. `SyncQueueItem` records are created with client-generated IDs and idempotency keys.
 3. `SyncConsentService` blocks profile, HealthKit-derived and personalization payloads unless the matching consent flag is enabled.
 4. `SupabaseSyncService` flushes pending queue items only when config, auth and consent allow it.
-5. `SupabaseRemoteSyncRepository` upserts through authenticated client requests protected by RLS.
-6. `SupabaseSyncConflictResolver` keeps completed local workout data when remote state is incomplete or ambiguous.
+5. Finished workout batches use the `sync-workout-batch` Edge Function and `pt3_sync_workout_batch` RPC for transaction-backed session/exercise/set writes.
+6. `SupabaseRemoteSyncRepository` keeps direct authenticated RLS upsert as a development fallback for non-production batch paths.
+7. `SupabaseSyncConflictResolver` keeps completed local workout data when remote state is incomplete or ambiguous.
 
 If Supabase config is missing, the client factory returns disabled sync and the app remains offline-capable.
 
-Remote status as of 2026-05-04: the linked Supabase project has migrations 000001-000009 applied. Auth, unauthenticated RLS denial, authenticated own-row RLS, workout batch sync/idempotency and server analysis Edge Function smoke tests are live-proven.
+Remote status as of 2026-05-04: the linked Supabase project has migrations 000001-000011 applied. Auth, unauthenticated RLS denial, authenticated own-row RLS, production workout batch sync/idempotency, remote mappings, analytics invalidation and server analysis Edge Function smoke tests are live-proven.
 
 ## Server Analysis Flow
 

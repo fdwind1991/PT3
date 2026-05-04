@@ -9,6 +9,7 @@
 | `HypertrophyScienceKit` | Hypertrophy science engines | UI, persistence |
 | `ExerciseBiomechanicsSeedKit` | Seed data import, validation, quality reports | User-specific response |
 | `AdaptiveTrainingOS` | Daily scheduling, cardio and response decisions | View layout |
+| `SupabaseSyncKit` | Optional Supabase sync queue, consent gates, production workout batch sync, conflict handling and live smoke helpers | SwiftUI views, science rules, service-role operations |
 | `PT3TestingSupport` | Fixtures and mocks | Production logic |
 | `ServerAnalysisKit` | Backend analysis DTOs, local validators, Edge Function client wrappers and live smoke helpers | UI, training prescription generation, service-role operations |
 | `StrongImportKit` | Strong CSV parsing, deterministic exercise-name matching and reviewable imported workout previews | Persistence writes, sync enqueueing, analytics scoring |

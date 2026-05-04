@@ -9,9 +9,11 @@ When a user logs a set:
 3. A `SyncQueueItem` is created with entity type, payload JSON and idempotency key.
 4. `SyncQueueService` applies consent and priority.
 5. `SupabaseSyncService` later flushes pending items when auth, config, consent and connectivity allow it.
-6. Supabase upserts by `user_id` plus `client_generated_id`.
-7. Remote IDs and timestamps can be mapped back locally when available.
-8. Failures leave queue items pending with exponential backoff.
+6. Production sync sends a workout batch to the `sync-workout-batch` Edge Function.
+7. The Edge Function calls `pt3_sync_workout_batch(payload)` with the user's JWT.
+8. Supabase processes the session, exercises and sets transactionally by `auth.uid()` plus `client_generated_id`.
+9. Remote IDs and timestamps are mapped back locally.
+10. Failures leave queue items pending or failed according to retryability.
 
 Network failure, unauthenticated state, app kill, airplane mode or Supabase downtime must not block set logging, timers or workout completion.
 
@@ -36,7 +38,17 @@ All sync defaults are privacy-first and disabled. Workout sync is separate from 
 
 ## Current Implementation
 
-`SupabaseSyncKit` provides protocol-driven queueing, in-memory and file-backed queue repositories, mappers, retry scheduling, consent checks, conflict resolution, a disabled-client fallback and a REST client factory. It is intentionally not called directly from SwiftUI views.
+`SupabaseSyncKit` provides protocol-driven queueing, in-memory and file-backed queue repositories, mappers, retry scheduling, consent checks, conflict resolution, a disabled-client fallback, a REST client factory and a production workout batch client. It is intentionally not called directly from SwiftUI views.
+
+The preferred production route is:
+
+1. `WorkoutBatchSyncService` builds a versioned batch payload from one local workout session and its pending exercise/set items.
+2. `RemoteSyncRepository` invokes the `sync-workout-batch` Edge Function with the authenticated user token.
+3. The Edge Function validates auth, avoids logging raw payloads and calls the transactional RPC.
+4. The RPC writes `sync_batch_runs`, `sync_batch_entities`, `sync_entity_mappings`, `sync_mutation_receipts` and `analytics_invalidation_queue`.
+5. The app stores returned remote mappings and marks queue items succeeded, duplicate/idempotent or failed.
+
+Direct RLS upsert remains a development/debug fallback. It is no longer the preferred production path for finished workout batches.
 
 ## Workout Persistence Observer
 
@@ -52,7 +64,7 @@ The observer catches queueing errors as warnings. It does not block the local wo
 
 ## Live Validation Status
 
-As of 2026-05-04, the remote schema is migrated and `SupabaseLiveSmokeTests` passes against the linked database. The live proof covers authenticated workout batch sync and duplicate-batch idempotency while preserving the local-first contract.
+As of 2026-05-04, the remote schema is migrated through 000011. `SupabaseLiveSmokeTests` passes against the linked database, and `ProductionWorkoutSyncLiveTests` passes against the deployed `sync-workout-batch` function. The live proof covers authenticated transaction-backed workout batch sync, remote ID mapping, mutation receipts, analytics invalidation and duplicate-batch idempotency while preserving the local-first contract.
 
 ## Analytics Invalidation
 
