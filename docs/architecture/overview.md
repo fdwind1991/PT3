@@ -4,7 +4,7 @@ PT 3.0 is organized as testable Swift modules with UI kept separate from busines
 
 ## Modules
 
-- `AppShell`: app entry, navigation and dependency wiring.
+- `AppShell`: app entry, navigation, Today/Train/Insights shell and dependency wiring.
 - `WorkoutLogging`: sessions, exercises, sets, rest timers and logging services.
 - `ExerciseLibrary`: exercise browsing, seed data and substitutions.
 - `HypertrophyScienceKit`: effective stimulus, volume, recovery, plateau and recommendation rules.
@@ -16,8 +16,24 @@ PT 3.0 is organized as testable Swift modules with UI kept separate from busines
 - `HealthKitIntegration`: HealthKit permissions and local data adapters.
 - `WatchApp`: compact watch logging, timers, heart rate and quick feedback.
 - `SyncEngine`: offline-first queueing, conflict resolution and backend API boundary.
-- `Dashboard`: progress, recovery, muscle analytics and today views.
+- `Dashboard`: legacy and detail dashboard surfaces that are being superseded by the Today-first shell.
 - `Settings`: privacy, export/delete, sync and preferences.
+
+## UI Shell
+
+`PT3AppUI` now uses a three-tab Apple-native shell:
+
+1. `Today`: the primary daily coaching surface.
+2. `Train`: workout start, set logging, rest timer and completion flow.
+3. `Insights`: calm summaries for muscle analytics, recovery, cardio, progress and learning confidence.
+
+Secondary surfaces are presented through native sheets or NavigationStack routes: exercise library, recommendation detail, cardio prescription, onboarding and settings.
+
+SwiftUI views map ViewModel UI state to components only. Business rules remain in `PT3Core`, `HypertrophyScienceKit`, `AdaptiveTrainingOS` and `PersonalizedLearningKit`.
+
+## Local Preview Runner
+
+`PT3MacPreviewApp` is a SwiftPM macOS preview executable that hosts `PT3AppUI.PT3AppContainerView` for local smoke testing before a full iOS/watchOS Xcode project exists. It must remain a thin app shell and must not contain product logic.
 
 ## Data Flow
 

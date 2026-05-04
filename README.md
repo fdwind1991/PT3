@@ -41,15 +41,26 @@ swift build
 swift test --filter AdaptiveTrainingOSTests
 ```
 
-Full `swift test` currently includes older failing tests outside the newest governance work; see work logs and final task reports before treating full-suite failure as a new regression.
+Full package validation:
 
-Xcode project and scheme commands are pending until the Xcode project is initialized. Do not invent scheme names in CI or docs.
+```sh
+swift test
+```
+
+Run the current SwiftUI app shell on macOS for local preview:
+
+```sh
+scripts/run-mac-preview.sh
+```
+
+Xcode iOS/watchOS app schemes are pending until the Xcode project is initialized. Do not invent iOS/watchOS scheme names in CI or docs.
 
 ## Build and Test Commands
 
 - SwiftPM build: `swift build`
 - Focused Adaptive Training OS tests: `swift test --filter AdaptiveTrainingOSTests`
 - Full package test run: `swift test`
+- macOS app shell preview: `scripts/run-mac-preview.sh`
 
 ## Documentation Index
 

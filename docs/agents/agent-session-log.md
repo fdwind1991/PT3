@@ -1,5 +1,186 @@
 # Agent Session Log
 
+## Session 2026-05-03 — Premium SwiftUI UI/UX layer
+
+### Goal
+
+- Build the iOS/watchOS-facing SwiftUI UI layer for PT 3.0 without changing training science, ML, persistence, cloud behavior or committing.
+
+### Inputs read
+
+- `AGENTS.md`
+- Product, architecture, science and testing docs requested in the task.
+- Existing `PT3AppUI`, `PT3WatchApp` and `PT3MacPreviewApp` sources.
+- `git status`, `swift build`, `swift test`.
+
+### Changes made
+
+- Added semantic design tokens and reusable SwiftUI components.
+- Replaced the old root shell with a Today/Train/Insights shell and floating capsule tab bar.
+- Added Today, Train, Insights, onboarding, exercise library, recommendation detail and cardio prescription UI surfaces.
+- Added compact watch summary/logging/timer/cardio/post-session views.
+- Added PT3AppUI ViewModel tests and preview fixtures.
+- Added design documentation and updated architecture/development logs.
+
+### Files touched
+
+- `Sources/PT3AppUI/**`
+- `Sources/PT3WatchApp/WatchApp/**`
+- `Tests/PT3AppUITests/PT3AppUITests.swift`
+- `Package.swift`
+- `docs/design/**`
+- Selected architecture, development, project and log docs.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+
+### Tests not run
+
+- Real iOS simulator install/run because no Xcode iOS app target/scheme exists yet.
+
+### Decisions
+
+- Kept business/science/ML behavior unchanged.
+- Kept the macOS preview runner as the current visual validation path.
+- Did not create a fake iOS target.
+
+### Issues / risks
+
+- True iOS and watchOS app schemes remain a separate setup task.
+- UI is visually smoke-tested via macOS runner only in this pass.
+
+### Next recommended action
+
+- Create real iOS/watchOS Xcode targets and run the shell in an iPhone simulator.
+
+## Session 2026-05-03 — Local app preview runner
+
+### Goal
+
+- Simulate or run the current PT 3.0 app shell locally on the Mac.
+
+### Inputs read
+
+- `AGENTS.md`
+- `Package.swift`
+- `README.md`
+- `docs/architecture/overview.md`
+- Existing `PT3AppUI` app shell files
+- Simulator/device list
+- Xcode SwiftPM scheme list
+
+### Changes made
+
+- Added `PT3MacPreviewApp`, a minimal SwiftPM macOS executable that hosts `PT3AppContainerView`.
+- Added `scripts/run-mac-preview.sh` to build an `.app` wrapper and open it.
+- Documented the local preview command and clarified that true iOS/watchOS schemes still require an Xcode project.
+
+### Files touched
+
+- `Package.swift`
+- `Sources/PT3MacPreviewApp/PT3MacPreviewApp.swift`
+- `scripts/run-mac-preview.sh`
+- `README.md`
+- `docs/development/getting-started.md`
+- `docs/architecture/overview.md`
+- `docs/logs/work-log.md`
+- `docs/agents/agent-session-log.md`
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `xcodebuild -list -json`
+- `xcrun simctl list devices available`
+- `xcrun simctl boot 77E19D35-A890-4208-862E-0026274AB464`
+- `scripts/run-mac-preview.sh`
+
+### Tests not run
+
+- iOS/watchOS simulator install/run was not possible because no app bundle/scheme exists yet.
+
+### Decisions
+
+- Used a macOS SwiftUI preview runner rather than inventing iOS/watchOS Xcode schemes.
+- Kept the runner free of business logic.
+
+### Issues / risks
+
+- True iOS/watchOS simulation remains blocked until a real Xcode app project/scheme is added.
+
+### Next recommended action
+
+- Create the native iOS/watchOS Xcode project targets and wire them to the existing SwiftPM modules.
+
+## Session 2026-05-03 — Repository stabilization after PersonalizedLearningKit
+
+### Goal
+
+- Make the repository technically stable after PersonalizedLearningKit without adding features, UI, persistence, cloud behavior or commits.
+
+### Inputs read
+
+- `AGENTS.md`
+- `docs/development/testing-strategy.md`
+- `docs/architecture/overview.md`
+- `docs/architecture/personalized-learning-architecture.md`
+- `docs/science/personalized-learning.md`
+- `docs/science/hypertrophy-rules.md`
+- `docs/science/recovery-readiness.md`
+- `docs/science/neuromuscular-fatigue.md`
+- `docs/science/cardio-conditioning.md`
+- `git status`
+- `df -h`
+
+### Changes made
+
+- Corrected recovery-limited mock data so existing hypertrophy science tests exercise the intended high-volume/high-fatigue cases.
+- Added central rest timer configuration for identifying low-fatigue shoulder isolation despite broad core movement-pattern enums.
+- Fixed sync conflict merging so the same exercise/order from local and remote sessions can merge even when child ids differ.
+- Updated work, session and risk logs.
+
+### Files touched
+
+- `Sources/PT3Core/SyncEngine/SyncEngine.swift`
+- `Sources/PT3Core/WorkoutLogging/RestTimerService.swift`
+- `Sources/HypertrophyScienceKit/MockData/HypertrophyScienceMockData.swift`
+- `docs/logs/work-log.md`
+- `docs/agents/agent-session-log.md`
+- `docs/logs/risk-log.md`
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `swift test --filter PT3CoreTests`
+- `swift test --filter HypertrophyScienceKitTests`
+- `swift test --filter ExerciseBiomechanicsSeedKitTests`
+- `swift test --filter AdaptiveTrainingOSTests`
+- `swift test --filter PersonalizedLearningKitTests`
+- `swift test --filter NeuromuscularFatigueServiceTests`
+- Targeted reruns for the four initial full-suite failures and the later sync conflict failure.
+
+### Tests not run
+
+- None requested for this stabilization pass.
+
+### Decisions
+
+- Did not change science rules, recovery thresholds or test expectations.
+- Treated sync identity mismatch as a resolver bug because offline clients can create different child ids for the same exercise/order.
+- Did not add persistence, cloud sync behavior, Core ML model files or UI.
+
+### Issues / risks
+
+- `PPLABTemplateGenerator` still emits a Sendable warning during builds.
+- System and external disk space were sufficient during this run; no temporary SwiftPM cache workaround was needed.
+
+### Next recommended action
+
+- Review the remaining Sendable warning, then prepare the initial commit when the working tree scope is approved.
+
 ## Session 2026-05-03 — Personalized Learning Kit
 
 ### Goal

@@ -56,6 +56,8 @@ HealthData/
 # Logs and temporary files
 *.log
 logs/
+!docs/logs/
+!docs/logs/*.md
 tmp/
 temp/
 

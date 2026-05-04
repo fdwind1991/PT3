@@ -12,6 +12,7 @@ let package = Package(
     pkgConfig: nil,
     providers: nil,
     products: [
+        .executable(name: "PT3MacPreviewApp", targets: ["PT3MacPreviewApp"]),
         .library(name: "PT3Core", targets: ["PT3Core"]),
         .library(name: "PT3AppUI", targets: ["PT3AppUI"]),
         .library(name: "PT3HealthKitIntegration", targets: ["PT3HealthKitIntegration"]),
@@ -24,6 +25,7 @@ let package = Package(
     ],
     dependencies: [],
     targets: [
+        .executableTarget(name: "PT3MacPreviewApp", dependencies: ["PT3AppUI"]),
         .target(name: "PT3Core"),
         .target(name: "PT3AppUI", dependencies: ["PT3Core"]),
         .target(name: "PT3HealthKitIntegration", dependencies: ["PT3Core"]),
@@ -47,6 +49,7 @@ let package = Package(
         .testTarget(name: "HypertrophyScienceKitTests", dependencies: ["HypertrophyScienceKit", "PT3Core"]),
         .testTarget(name: "ExerciseBiomechanicsSeedKitTests", dependencies: ["ExerciseBiomechanicsSeedKit", "PT3Core", "HypertrophyScienceKit"]),
         .testTarget(name: "AdaptiveTrainingOSTests", dependencies: ["AdaptiveTrainingOS", "PT3Core", "HypertrophyScienceKit", "ExerciseBiomechanicsSeedKit"]),
-        .testTarget(name: "PersonalizedLearningKitTests", dependencies: ["PersonalizedLearningKit", "PT3Core", "HypertrophyScienceKit", "AdaptiveTrainingOS"])
+        .testTarget(name: "PersonalizedLearningKitTests", dependencies: ["PersonalizedLearningKit", "PT3Core", "HypertrophyScienceKit", "AdaptiveTrainingOS"]),
+        .testTarget(name: "PT3AppUITests", dependencies: ["PT3AppUI", "PT3Core"])
     ]
 )

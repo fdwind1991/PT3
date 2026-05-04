@@ -10,4 +10,5 @@
 - Cardio supports bodybuilding: work capacity, health, recovery and cutting support without avoidable interference.
 - No pseudo-precision: coefficients are estimates with confidence and review status.
 - User remains in control: automatic changes must be accepted or dismissed.
-
+- Today-first UX: every morning the app should clearly answer what to do, why, and how hard.
+- Premium native feel: SwiftUI surfaces should feel calm, warm and Apple-native, not like a spreadsheet or web dashboard.

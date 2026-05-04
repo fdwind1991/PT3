@@ -33,55 +33,90 @@ public enum PT3Tab: String, CaseIterable, Identifiable {
 
 public struct PT3RootView: View {
     @State private var environment = PT3AppEnvironment()
-    @State private var selectedTab: PT3Tab = .today
-    @State private var showOnboarding = true
+    @State private var selectedTab: PT3MainTab = .today
+    @State private var activeSheet: PT3RootSheet?
 
     public init() {}
 
     public var body: some View {
-        TabView(selection: $selectedTab) {
+        ZStack {
             NavigationStack {
-                TodayDashboardView(environment: environment, selectedTab: $selectedTab)
+                currentTabView
             }
-            .tabItem { PT3Tab.today.label }
-            .tag(PT3Tab.today)
-
-            NavigationStack {
-                WorkoutDashboardView(environment: environment)
-            }
-            .tabItem { PT3Tab.workout.label }
-            .tag(PT3Tab.workout)
-
-            NavigationStack {
-                MuscleAnalyticsDashboardView(environment: environment)
-            }
-            .tabItem { PT3Tab.muscles.label }
-            .tag(PT3Tab.muscles)
-
-            NavigationStack {
-                ProgressDashboardView(environment: environment)
-            }
-            .tabItem { PT3Tab.progress.label }
-            .tag(PT3Tab.progress)
-
-            NavigationStack {
-                RecoveryDashboardView(environment: environment)
-            }
-            .tabItem { PT3Tab.recovery.label }
-            .tag(PT3Tab.recovery)
-
-            NavigationStack {
-                PT3SettingsView(environment: environment)
-            }
-            .tabItem { PT3Tab.settings.label }
-            .tag(PT3Tab.settings)
         }
-        .tint(.accentColor)
-        .sheet(isPresented: $showOnboarding) {
-            OnboardingView(environment: environment)
-                .presentationDetents([.large])
+        .animation(PT3Motion.tabTransition, value: selectedTab)
+        .safeAreaInset(edge: .bottom) {
+            PT3FloatingTabBar(
+                selectedTab: $selectedTab,
+                tabs: PT3MainTab.allCases,
+                title: \.title,
+                symbol: \.symbol
+            )
+            .padding(.bottom, 8)
+        }
+        .sheet(item: $activeSheet) { sheet in
+            NavigationStack {
+                switch sheet {
+                case .exerciseLibrary:
+                    ExerciseLibraryView(seed: environment.seed)
+                case .settings:
+                    PT3SettingsView(environment: environment)
+                case .onboarding:
+                    OnboardingView(environment: environment)
+                }
+            }
+            .presentationDetents([.large])
         }
     }
+
+    @ViewBuilder
+    private var currentTabView: some View {
+        switch selectedTab {
+        case .today:
+            TodayView(
+                environment: environment,
+                onStartTraining: { selectedTab = .train },
+                onOpenSettings: { activeSheet = .settings },
+                onOpenLibrary: { activeSheet = .exerciseLibrary }
+            )
+        case .train:
+            TrainView(environment: environment)
+        case .insights:
+            InsightsView(environment: environment)
+        }
+    }
+}
+
+public enum PT3MainTab: String, CaseIterable, Identifiable {
+    case today
+    case train
+    case insights
+
+    public var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .today: "Vandaag"
+        case .train: "Train"
+        case .insights: "Inzichten"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .today: PT3Symbols.today
+        case .train: PT3Symbols.train
+        case .insights: PT3Symbols.insights
+        }
+    }
+}
+
+private enum PT3RootSheet: String, Identifiable {
+    case exerciseLibrary
+    case settings
+    case onboarding
+
+    var id: String { rawValue }
 }
 
 public struct PT3AppContainerView: View {

@@ -160,9 +160,9 @@ public enum HypertrophyScienceMockData {
     public static func upperChestRecoveryLimitedSets() -> [ScoredSetStimulus] {
         let start = Calendar.current.date(byAdding: .day, value: -6, to: Date()) ?? Date()
         let names = ["Incline Dumbbell Bench Press", "Smith Machine Incline Press", "Low-to-High Cable Fly"]
-        return (0..<2).flatMap { day in
+        return (0..<5).flatMap { day in
             names.flatMap { name in
-                (0..<4).flatMap { setIndex in
+                (0..<5).flatMap { setIndex in
                     scoredSet(
                         exerciseName: name,
                         loadKg: name.contains("Fly") ? 25 : 42,
@@ -226,7 +226,7 @@ public enum HypertrophyScienceMockData {
     public static func quadRecoveryLimitedSets() -> [ScoredSetStimulus] {
         let names = ["Back Squat", "Hack Squat", "Leg Press", "Leg Extension"]
         return names.flatMap { name in
-            (0..<5).flatMap { index in
+            (0..<11).flatMap { index in
                 scoredSet(
                     exerciseName: name,
                     loadKg: name == "Leg Extension" ? 55 : 140,

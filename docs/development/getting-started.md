@@ -11,5 +11,12 @@ swift build
 
 5. Run focused tests for the area you are changing.
 
-Xcode project setup is pending. Do not invent schemes until the project file exists.
+6. Run the current SwiftUI app shell on macOS for local preview:
 
+```sh
+scripts/run-mac-preview.sh
+```
+
+The preview runner opens the Today-first PT 3.0 shell with the floating capsule navigation. It is the current way to visually inspect the UI until a real iOS app target exists.
+
+Xcode iOS/watchOS project setup is pending. Do not invent iOS/watchOS schemes until the project file exists.

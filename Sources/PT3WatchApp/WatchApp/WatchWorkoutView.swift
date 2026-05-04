@@ -72,10 +72,6 @@ public struct PT3WatchWorkoutView: View {
     public var body: some View {
         VStack(spacing: 10) {
             VStack(spacing: 2) {
-                Text(viewModel.exercise?.canonicalName ?? "Workout")
-                    .font(.headline)
-                    .lineLimit(2)
-                    .multilineTextAlignment(.center)
                 if let heartRate = viewModel.heartRate {
                     Label("\(Int(heartRate))", systemImage: "heart.fill")
                         .font(.caption)
@@ -83,34 +79,20 @@ public struct PT3WatchWorkoutView: View {
                 }
             }
 
-            HStack {
-                Stepper(value: $viewModel.loadKg, in: 0...300, step: 2.5) {
-                    Text("\(viewModel.loadKg, specifier: "%.0f") kg")
-                        .font(.title3.monospacedDigit())
-                }
-                Stepper(value: $viewModel.reps, in: 1...40) {
-                    Text("\(viewModel.reps) reps")
-                        .font(.title3.monospacedDigit())
-                }
-            }
-
-            Stepper(value: $viewModel.rir, in: 0...5, step: 0.5) {
-                Text("RIR \(viewModel.rir, specifier: "%.1f")")
-                    .font(.headline.monospacedDigit())
-            }
-
-            Text("\(viewModel.restSeconds)s")
-                .font(.system(size: 42, weight: .bold, design: .rounded))
-                .monospacedDigit()
-                .accessibilityLabel("Rusttimer \(viewModel.restSeconds) seconden")
-
-            Button {
+            WatchWorkoutLoggingView(
+                exerciseName: viewModel.exercise?.canonicalName ?? "Workout",
+                setLabel: "Set \((viewModel.currentWorkoutExercise?.actualSets.count ?? 0) + 1)",
+                loadKg: $viewModel.loadKg,
+                reps: $viewModel.reps,
+                rir: $viewModel.rir
+            ) {
                 viewModel.completeSet()
-            } label: {
-                Label("Klaar", systemImage: "checkmark")
-                    .labelStyle(.titleAndIcon)
             }
-            .buttonStyle(.borderedProminent)
+
+            WatchRestTimerView(
+                seconds: viewModel.restSeconds,
+                nextSetLabel: "Volgende set · geen haast"
+            )
 
             Text("Offline \(viewModel.offlineQueueCount)")
                 .font(.caption2)

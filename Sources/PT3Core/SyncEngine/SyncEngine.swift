@@ -153,20 +153,35 @@ public struct SyncConflictResolver: Sendable {
     }
 
     private func mergeExercises(local: [WorkoutExercise], remote: [WorkoutExercise]) -> [WorkoutExercise] {
-        var byID = Dictionary(uniqueKeysWithValues: remote.map { ($0.id, $0) })
+        var merged = remote
         for localExercise in local {
-            if var remoteExercise = byID[localExercise.id] {
-                remoteExercise.actualSets = mergeSets(local: localExercise.actualSets, remote: remoteExercise.actualSets)
-                    .sorted { $0.setNumber < $1.setNumber }
-                byID[localExercise.id] = remoteExercise
+            if let index = merged.firstIndex(where: { $0.id == localExercise.id }) {
+                merged[index] = mergeExercise(local: localExercise, remote: merged[index])
+            } else if let index = merged.firstIndex(where: { exerciseMergeKey($0) == exerciseMergeKey(localExercise) }) {
+                merged[index] = mergeExercise(local: localExercise, remote: merged[index])
             } else {
-                byID[localExercise.id] = localExercise
+                merged.append(localExercise)
             }
         }
-        return Array(byID.values)
+        return merged
     }
 
-    private func mergeSets(local: [WorkoutSet], remote: [WorkoutSet]) -> [WorkoutSet] {
+    private func mergeExercise(local: WorkoutExercise, remote: WorkoutExercise) -> WorkoutExercise {
+        var merged = remote
+        merged.actualSets = mergeSets(
+            local: local.actualSets,
+            remote: remote.actualSets,
+            workoutExerciseId: merged.id
+        )
+        .sorted { $0.setNumber < $1.setNumber }
+        return merged
+    }
+
+    private func exerciseMergeKey(_ exercise: WorkoutExercise) -> String {
+        "\(exercise.exerciseId)#\(exercise.order)"
+    }
+
+    private func mergeSets(local: [WorkoutSet], remote: [WorkoutSet], workoutExerciseId: EntityID) -> [WorkoutSet] {
         var byID = Dictionary(uniqueKeysWithValues: remote.map { ($0.id, $0) })
         for localSet in local {
             if let remoteSet = byID[localSet.id] {
@@ -175,7 +190,11 @@ public struct SyncConflictResolver: Sendable {
                 byID[localSet.id] = localSet
             }
         }
-        return Array(byID.values)
+        return byID.values.map { set in
+            var normalized = set
+            normalized.workoutExerciseId = workoutExerciseId
+            return normalized
+        }
     }
 
     private func mergeHeartRateSamples(local: [HeartRateSample], remote: [HeartRateSample]) -> [HeartRateSample] {

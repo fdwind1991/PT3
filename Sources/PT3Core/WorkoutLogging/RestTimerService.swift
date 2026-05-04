@@ -37,8 +37,22 @@ public struct RestTimerRecommendation: Equatable, Sendable {
     }
 }
 
+public struct RestTimerConfiguration: Equatable, Sendable {
+    public var shoulderIsolationMaxFatigueCost: Int
+
+    public init(shoulderIsolationMaxFatigueCost: Int = 3) {
+        self.shoulderIsolationMaxFatigueCost = shoulderIsolationMaxFatigueCost
+    }
+
+    public static let standard = RestTimerConfiguration()
+}
+
 public struct RestTimerService: Sendable {
-    public init() {}
+    private let configuration: RestTimerConfiguration
+
+    public init(configuration: RestTimerConfiguration = .standard) {
+        self.configuration = configuration
+    }
 
     public func recommendation(for input: RestTimerInput) -> RestTimerRecommendation {
         var seconds = baseRestSeconds(exercise: input.exercise, repRange: input.targetRepRange)
@@ -101,7 +115,11 @@ public struct RestTimerService: Sendable {
     }
 
     private func isCompound(_ exercise: Exercise) -> Bool {
-        switch exercise.movementPattern {
+        if exercise.category == .shoulders && exercise.fatigueCost <= configuration.shoulderIsolationMaxFatigueCost && exercise.primaryMuscles.count <= 1 {
+            return false
+        }
+
+        return switch exercise.movementPattern {
         case .horizontalPush, .verticalPush, .verticalPull, .horizontalPull, .hinge, .squat, .lunge, .hipThrust, .carry:
             true
         default:
