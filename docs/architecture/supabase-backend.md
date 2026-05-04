@@ -43,6 +43,8 @@ As of 2026-05-04, Supabase CLI `2.95.4` is installed and the repository is linke
 
 `SupabaseLiveSmokeTests` now passes against the linked remote database. The live proof covers Supabase Auth sign-in, unauthenticated RLS denial, authenticated own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency. No service-role key is used for these checks.
 
+In CI, live Supabase smoke tests must remain manual-only through `workflow_dispatch` and GitHub Secrets. Default push and pull request CI runs static migration/RLS validation and package tests without backend credentials.
+
 ## Idempotency
 
 Client-generated IDs are authoritative for identity. Tables that sync client-created records have `unique(user_id, client_generated_id)`. Mutation receipts use `unique(user_id, idempotency_key)` so retries can be safely deduplicated.

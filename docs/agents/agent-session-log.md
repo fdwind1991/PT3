@@ -1,5 +1,53 @@
 # Agent Session Log
 
+## Session 2026-05-04 — CI and remote readiness
+
+### Goal
+
+- Put the local green baseline on remote Git if possible and make CI reliable without leaking secrets.
+
+### Inputs read
+
+- `AGENTS.md`
+- Git status, recent commits, remote config, current CI workflow and secret-handling docs.
+
+### Changes made
+
+- Hardened `.github/workflows/ci.yml` so default CI runs governance/static checks, committed-whitespace checks, static secret checks, Supabase migration/RLS static validation, `swift build` and `swift test`.
+- Added a manual-only live Supabase smoke job gated by `workflow_dispatch` and GitHub Secrets.
+- Updated docs for CI behavior, remote setup and GitHub Secrets.
+
+### Files touched
+
+- `.github/workflows/ci.yml`
+- README, changelog, development docs, Supabase backend docs and logs.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `set -a; source .env.local; set +a; swift test --filter SupabaseLiveSmokeTests`
+- `git diff --check`
+- Git ignore/tracked-file checks for local Supabase config and env files.
+
+### Tests not run
+
+- No remote push was run because no remote is configured.
+
+### Decisions
+
+- Do not create a remote without an explicit private repository URL.
+- Do not run live backend smoke tests on push or pull request events.
+- Do not add service-role keys to CI.
+
+### Issues / risks
+
+- `git remote -v` is empty, so the baseline cannot be pushed yet.
+
+### Next recommended action
+
+- Add a private remote with `git remote add origin <private-repo-url>`, then rerun validation and push with `git push -u origin main`.
+
 ## Session 2026-05-04 — Warning-clean checkpoint
 
 ### Goal

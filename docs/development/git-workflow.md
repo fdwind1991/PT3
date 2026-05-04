@@ -9,6 +9,8 @@
 - Do not commit secrets or HealthKit exports.
 - Do not force push unless explicitly approved.
 - Do not rewrite history.
+- Do not push to a remote until `git remote -v` has been checked and the URL is confirmed to be the intended private repository.
+- Never place tokens or credentials in remote URLs; use credential helpers or SSH.
 
 ## PR Review Checklist
 
@@ -19,4 +21,3 @@
 - Sync impacts are stated.
 - Science-rule impacts are stated.
 - ADR is linked if architecture changed.
-

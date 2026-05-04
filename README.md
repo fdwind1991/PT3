@@ -79,6 +79,10 @@ Use `xcrun simctl list devices available` first and replace simulator names with
 - iOS simulator build: `xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -destination 'platform=iOS Simulator,name=<available iPhone>' build`
 - watchOS simulator build: `xcodebuild -project PT3.xcodeproj -scheme PT3WatchApp -destination 'platform=watchOS Simulator,name=<available watch>' build`
 
+## CI
+
+The default GitHub Actions workflow runs governance checks, committed-whitespace checks, static secret checks, Supabase migration/RLS static validation, `swift build` and `swift test`. Live Supabase smoke tests do not run on push or pull request events. They are available only through manual `workflow_dispatch` with GitHub Secrets configured.
+
 ## Documentation Index
 
 - Agent instructions: [AGENTS.md](AGENTS.md)

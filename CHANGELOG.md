@@ -38,6 +38,7 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - Supabase local project config now matches the linked remote Postgres major version 17.
 - Supabase remote migration status is documented as local/remote matched for migrations 000001-000004.
 - `PPLABTemplateGenerator` now uses an explicit `@Sendable` default exercise-ID closure to avoid Swift concurrency warnings without changing template behavior.
+- CI now runs full SwiftPM validation by default and keeps live Supabase smoke tests manual-only through GitHub Secrets.
 
 ### Fixed
 

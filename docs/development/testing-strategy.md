@@ -29,5 +29,23 @@ swift test --filter AdaptiveTrainingOSTests
 swift test
 ```
 
+For Supabase sync work, run the static/default suite:
+
+```sh
+swift test --filter SupabaseSyncKitTests
+```
+
+Live Supabase smoke tests are opt-in and must not run by default in CI:
+
+```sh
+set -a
+source .env.local
+set +a
+swift test --filter SupabaseLiveSmokeTests
+```
+
 If the full test suite is red for known existing failures, report the exact failing tests and run the focused tests for the area changed.
 
+## CI Policy
+
+Default CI runs `swift build`, `swift test`, committed-whitespace checks, static secret checks and Supabase migration/RLS static validation. Live Supabase smoke tests run only through manual workflow dispatch with GitHub Secrets, never on normal push or pull request events.

@@ -4,6 +4,47 @@
 
 ### Summary
 
+- Checked git status, recent commits and remote configuration after the green checkpoint commit.
+- Found no configured Git remote, so no push was performed.
+- Hardened GitHub Actions CI to run governance/static checks, `swift build` and `swift test` by default.
+- Kept live Supabase smoke tests manual-only through `workflow_dispatch` and GitHub Secrets.
+- Updated docs for CI, remote setup and GitHub Secrets.
+
+### Files changed
+
+- `.github/workflows/ci.yml`
+- `README.md`
+- `CHANGELOG.md`
+- `docs/development/getting-started.md`
+- `docs/development/git-workflow.md`
+- `docs/development/secrets-and-env.md`
+- `docs/development/testing-strategy.md`
+- `docs/architecture/supabase-backend.md`
+- Work-log and agent-session documentation.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `set -a; source .env.local; set +a; swift test --filter SupabaseLiveSmokeTests`
+- `git diff --check`
+- Git ignore/tracked-file checks for local Supabase config and env files.
+
+### Decisions made
+
+- Do not create or guess a remote without an explicit private repository URL.
+- Do not run live Supabase smoke tests automatically on push or pull request events.
+- Do not add service-role keys to CI.
+
+### Risks / follow-up
+
+- Remote push is blocked until an `origin` remote is added.
+- GitHub Secrets must be configured before the manual live Supabase workflow can run in CI.
+
+## 2026-05-04
+
+### Summary
+
 - Removed the final Swift concurrency warning in `PPLABTemplateGenerator` by replacing a non-Sendable default function reference with an explicit `@Sendable` closure.
 - Revalidated the full Swift package and focused PT3Core/Supabase suites.
 - Revalidated remote `SupabaseLiveSmokeTests`; Auth, RLS and workout sync/idempotency pass against the linked database.

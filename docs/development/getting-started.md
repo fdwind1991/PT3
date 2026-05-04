@@ -57,3 +57,18 @@ The iOS app uses bundle id `com.pt3.preview`. The watchOS scheme builds a native
 Supabase is optional for local development. Copy `Config/Supabase.xcconfig.example` to an ignored local config only when testing remote sync. The package and app must build and run without Supabase config.
 
 Backend setup is documented in `docs/development/supabase-setup.md`; secret handling is documented in `docs/development/secrets-and-env.md`.
+
+## Remote Git
+
+Before pushing, confirm the remote URL is the intended private repository and does not contain tokens:
+
+```sh
+git remote -v
+```
+
+If no remote exists, add one explicitly:
+
+```sh
+git remote add origin <private-repo-url>
+git push -u origin main
+```

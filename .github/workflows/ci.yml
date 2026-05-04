@@ -5,10 +5,17 @@ on:
   push:
     branches:
       - main
+  workflow_dispatch:
+    inputs:
+      run_live_supabase:
+        description: "Run live Supabase smoke tests with GitHub Secrets"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   governance:
-    name: Governance checks
+    name: Governance and static checks
     runs-on: macos-latest
     steps:
       - name: Checkout
@@ -34,37 +41,94 @@ jobs:
             test -f "$file" || { echo "Missing required file: $file"; exit 1; }
           done
 
-      - name: Check for obvious committed secrets
+      - name: Check committed whitespace
         shell: bash
         run: |
           set -euo pipefail
-          if grep -RInE "(API_KEY|SECRET|PRIVATE KEY|BEGIN RSA|BEGIN PRIVATE)" -- . \
-            --exclude-dir=.git \
-            --exclude-dir=.build \
-            --exclude=ci.yml; then
+          git diff-tree --check --no-commit-id --root -r HEAD
+
+      - name: Check for committed secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git grep -nE "(SUPABASE_SERVICE_ROLE_KEY[[:space:]]*=|SERVICE_ROLE_KEY[[:space:]]*=|eyJ[A-Za-z0-9_-]{80,}|sk_(live|test)_[A-Za-z0-9_-]{20,}|BEGIN (RSA |OPENSSH |EC )?PRIVATE KEY)" -- .; then
             echo "Potential secret detected. Review before merging."
             exit 1
           fi
 
+      - name: Validate Supabase migration scaffolding
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f supabase/migrations/000001_init_pt3_schema.sql
+          test -f supabase/migrations/000002_rls_policies.sql
+          test -f supabase/migrations/000003_indexes.sql
+          test -f supabase/migrations/000004_sync_rpc.sql
+          grep -R "enable row level security" supabase/migrations
+          grep -R "auth.uid()" supabase/migrations
+
   swift-package:
-    name: Swift package build
+    name: Swift package build and tests
     runs-on: macos-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build package if Package.swift exists
+      - name: Build package
         shell: bash
         run: |
           set -euo pipefail
-          if [ -f Package.swift ]; then
-            swift build
-          else
-            echo "No Package.swift found; skipping SwiftPM build."
-          fi
+          swift build
 
-      - name: Note test policy
+      - name: Run package tests
         shell: bash
         run: |
-          echo "Full test enforcement will be enabled after baseline test suite is green."
-          echo "No Xcode scheme is referenced until an Xcode project is initialized."
+          set -euo pipefail
+          swift test
+
+  live-supabase-smoke:
+    name: Manual live Supabase smoke
+    runs-on: macos-latest
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_supabase == true }}
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_ENABLE_SYNC: ${{ secrets.SUPABASE_ENABLE_SYNC }}
+      PT3_ENABLE_LIVE_SUPABASE_TESTS: ${{ secrets.PT3_ENABLE_LIVE_SUPABASE_TESTS }}
+      PT3_TEST_SUPABASE_EMAIL: ${{ secrets.PT3_TEST_SUPABASE_EMAIL }}
+      PT3_TEST_SUPABASE_PASSWORD: ${{ secrets.PT3_TEST_SUPABASE_PASSWORD }}
+      PT3_TEST_SUPABASE_EMAIL_2: ${{ secrets.PT3_TEST_SUPABASE_EMAIL_2 }}
+      PT3_TEST_SUPABASE_PASSWORD_2: ${{ secrets.PT3_TEST_SUPABASE_PASSWORD_2 }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify required live smoke secrets exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          required=(
+            SUPABASE_URL
+            SUPABASE_PUBLISHABLE_KEY
+            SUPABASE_ENABLE_SYNC
+            PT3_ENABLE_LIVE_SUPABASE_TESTS
+            PT3_TEST_SUPABASE_EMAIL
+            PT3_TEST_SUPABASE_PASSWORD
+          )
+          for name in "${required[@]}"; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf 'Missing required GitHub Secret: %s\n' "${missing[@]}"
+            exit 1
+          fi
+          echo "Required live smoke secrets are configured."
+
+      - name: Run live Supabase smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          swift test --filter SupabaseLiveSmokeTests
