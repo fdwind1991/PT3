@@ -27,9 +27,35 @@ Core data families:
 - Movement strength profiles
 - Upper/lower strength balance
 - Profile learning/adaptive context
+- Server analysis runs, data quality reports, recommendation audits, outcome labels, feature snapshots and invalidation queue entries
+- Strong import preview records and warnings
 - Supabase sync queue items, consent state and remote DTOs
 
 Data model changes require tests, DTO review and documentation updates. Privacy-sensitive fields must be marked and evaluated before sync.
+
+## Server Analysis Models
+
+Supabase migrations 000005-000009 introduce backend analysis models:
+
+- `analysis_runs` and `analysis_run_items` tie outputs to engine, science-rule and seed versions.
+- `server_muscle_analytics_snapshots` stores recomputed backend analytics with confidence and input/output hashes.
+- `data_quality_reports` and `data_quality_issues` record validation problems without blocking local logging.
+- `recommendation_audits`, `recommendation_signals` and `recommendation_guardrails` make recommendations auditable.
+- `recommendation_outcomes` labels next-session and future outcome windows from rule-based proxies.
+- `feature_snapshots` stores versioned features with HealthKit/personalization consent constraints.
+- `analytics_invalidation_queue` records data changes that require asynchronous recomputation.
+
+## Import Preview Models
+
+`StrongImportKit` introduces preview-only migration models:
+
+- `StrongImportPreview`: generated sessions plus warnings and import summary.
+- `StrongImportSummary`: source row count, imported session/exercise/set counts, skipped rows and unmatched exercise names.
+- `StrongExerciseMappingPreview`: deterministic source-to-PT3 exercise mapping, set/session counts and review requirement.
+- `StrongImportWarning`: row-level or exercise-level issues that must be shown before applying an import.
+- `StrongImportConfiguration`: local parsing assumptions such as timezone, source weight unit and explicit model-compatibility defaults for required non-optional workout fields.
+
+Generated `WorkoutSession` values use `source: .imported` and stable client-generated IDs. Strong CSV does not include per-set rest, tempo or RIR, so those fields are not inferred; any required non-optional compatibility values must come from `StrongImportConfiguration`. Unmatched exercises are imported as review-required custom IDs rather than silently treated as PT3 seed exercises. The current Settings workflow applies previews only after explicit user action and skips duplicate session IDs.
 
 ## Supabase Sync Models
 

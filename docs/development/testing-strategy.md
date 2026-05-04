@@ -35,6 +35,12 @@ For Supabase sync work, run the static/default suite:
 swift test --filter SupabaseSyncKitTests
 ```
 
+For server analysis work, run:
+
+```sh
+swift test --filter ServerAnalysisKitTests
+```
+
 Live Supabase smoke tests are opt-in and must not run by default in CI:
 
 ```sh
@@ -44,8 +50,17 @@ set +a
 swift test --filter SupabaseLiveSmokeTests
 ```
 
+Live server analysis smoke tests are opt-in and require deployed Edge Functions:
+
+```sh
+set -a
+source .env.local
+set +a
+PT3_ENABLE_LIVE_ANALYSIS_TESTS=true swift test --filter ServerAnalysisLiveSmokeTests
+```
+
 If the full test suite is red for known existing failures, report the exact failing tests and run the focused tests for the area changed.
 
 ## CI Policy
 
-Default CI runs `swift build`, `swift test`, committed-whitespace checks, static secret checks and Supabase migration/RLS static validation. Live Supabase smoke tests run only through manual workflow dispatch with GitHub Secrets, never on normal push or pull request events.
+Default CI runs `swift build`, `swift test`, committed-whitespace checks, static secret checks and Supabase migration/RLS static validation. Live Supabase and live server analysis smoke tests run only through manual workflow dispatch with GitHub Secrets, never on normal push or pull request events.

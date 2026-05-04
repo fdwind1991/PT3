@@ -143,6 +143,26 @@ public final class PT3AppEnvironment {
         recalculate()
     }
 
+    @discardableResult
+    public func applyImportedWorkoutSessions(_ importedSessions: [WorkoutSession]) -> PT3ImportedWorkoutApplyResult {
+        let existingSessionIDs = Set(sessions.map(\.id))
+        let newSessions = importedSessions.filter { !existingSessionIDs.contains($0.id) }
+        sessions.append(contentsOf: newSessions)
+        sessions.sort { $0.startedAt < $1.startedAt }
+
+        if !newSessions.isEmpty {
+            recalculate()
+        }
+
+        return PT3ImportedWorkoutApplyResult(
+            addedSessionCount: newSessions.count,
+            skippedDuplicateSessionCount: importedSessions.count - newSessions.count,
+            addedSetCount: newSessions.reduce(0) { total, session in
+                total + session.exercises.reduce(0) { $0 + $1.actualSets.count }
+            }
+        )
+    }
+
     public func recalculate() {
         readiness = recoveryEngine.calculateReadiness(
             metric: recoveryMetric,
@@ -174,6 +194,18 @@ public final class PT3AppEnvironment {
             allExercises: seed.exercises,
             availableEquipment: profile.availableEquipment
         ))
+    }
+}
+
+public struct PT3ImportedWorkoutApplyResult: Equatable, Sendable {
+    public var addedSessionCount: Int
+    public var skippedDuplicateSessionCount: Int
+    public var addedSetCount: Int
+
+    public init(addedSessionCount: Int, skippedDuplicateSessionCount: Int, addedSetCount: Int) {
+        self.addedSessionCount = addedSessionCount
+        self.skippedDuplicateSessionCount = skippedDuplicateSessionCount
+        self.addedSetCount = addedSetCount
     }
 }
 #endif

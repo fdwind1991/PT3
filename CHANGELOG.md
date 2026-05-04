@@ -31,6 +31,10 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - Workout persistence event protocol and Supabase queue observer for non-blocking workout write sync integration.
 - Opt-in Supabase live smoke test services for Auth, RLS and workout batch sync validation.
 - Observer-aware workout logging write-path helpers for session/exercise/set/finish queue events.
+- ServerAnalysisKit with data quality validation, recommendation audit, outcome labeling, feature snapshot privacy checks and Edge Function client wrappers.
+- Supabase analysis migrations 000005-000009 for analysis runs, data quality reports, recommendation audits, outcomes, feature snapshots and invalidation queue.
+- Server analysis Edge Functions for health, data quality scan, user analytics recompute, recommendation audit and outcome labeling.
+- Live server analysis smoke tests for deployed Edge Functions.
 
 ### Changed
 
@@ -39,6 +43,7 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - Supabase remote migration status is documented as local/remote matched for migrations 000001-000004.
 - `PPLABTemplateGenerator` now uses an explicit `@Sendable` default exercise-ID closure to avoid Swift concurrency warnings without changing template behavior.
 - CI now runs full SwiftPM validation by default and keeps live Supabase smoke tests manual-only through GitHub Secrets.
+- CI now keeps live server analysis smoke tests manual-only through GitHub Secrets.
 
 ### Fixed
 

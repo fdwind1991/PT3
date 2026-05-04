@@ -18,6 +18,8 @@ PT 3.0 is organized as testable Swift modules with UI kept separate from busines
 - `WatchApp`: compact watch logging, timers, heart rate and quick feedback.
 - `SyncEngine`: offline-first queueing, conflict resolution and backend API boundary.
 - `SupabaseSyncKit`: optional Supabase implementation of async sync, consent gates, DTO mapping, retry/backoff and conflict resolution.
+- `ServerAnalysisKit`: backend analysis client and rule-based validators for data quality, recommendation audit, outcome labeling and feature snapshot consent.
+- `StrongImportKit`: review-first Strong CSV migration parser that converts exported workout rows into imported `WorkoutSession` previews without persistence side effects.
 - `Dashboard`: legacy and detail dashboard surfaces that are being superseded by the Today-first shell.
 - `Settings`: privacy, export/delete, sync and preferences.
 
@@ -59,6 +61,12 @@ HealthKit + user input + workout logs
 
 SwiftData/local persistence is the immediate source of truth. Sync is asynchronous and must not block logging.
 
+## Import Flow
+
+Historical app imports must be reviewable before they touch local persistence. `StrongImportKit` currently supports Strong CSV exports with columns for workout date, workout name, duration, exercise name, set order, weight, reps, distance, seconds and RPE.
+
+The importer produces a `StrongImportPreview` containing imported `WorkoutSession` values, exercise mapping previews, warnings and a summary. It marks sessions as `source: .imported`, uses stable client-generated IDs, maps known Strong exercise names to PT3 seed exercise IDs where deterministic, and preserves unmatched names as review-required custom exercise IDs. The Settings > Data workflow lets the user pick a Strong CSV, review automatic mappings and warnings, then explicitly add only new imported sessions to local app state. It does not silently overwrite existing workout data, enqueue sync, infer RIR/rest/tempo, or delete user data.
+
 ## Supabase Sync Flow
 
 Supabase is an optional backend, not a runtime dependency for workout logging:
@@ -72,7 +80,13 @@ Supabase is an optional backend, not a runtime dependency for workout logging:
 
 If Supabase config is missing, the client factory returns disabled sync and the app remains offline-capable.
 
-Remote status as of 2026-05-04: the linked Supabase project has migrations 000001-000004 applied and unauthenticated RLS denial is live-proven. Authenticated RLS and workout batch sync still require valid confirmed Supabase Auth test users before they can be counted as proven.
+Remote status as of 2026-05-04: the linked Supabase project has migrations 000001-000009 applied. Auth, unauthenticated RLS denial, authenticated own-row RLS, workout batch sync/idempotency and server analysis Edge Function smoke tests are live-proven.
+
+## Server Analysis Flow
+
+Synced rows can trigger lightweight invalidation queue entries in Supabase. Edge Functions process those rows under the authenticated user's RLS context and write versioned analysis runs, data quality reports, recommendation audits, outcome labels and feature snapshots.
+
+This flow is asynchronous. It must not block set logging, rest timers, workout completion or local recommendations.
 
 ## Personalized Learning Flow
 

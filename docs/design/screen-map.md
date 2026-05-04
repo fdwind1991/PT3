@@ -16,6 +16,7 @@
 - Profile Setup
 - Profile Settings
 - Settings
+- Settings > Data > Strong Import
 
 ## Watch Screens
 

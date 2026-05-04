@@ -49,3 +49,12 @@ The app must avoid medical, diagnostic or treatment claims.
 - Live smoke tests must use normal Supabase Auth test users, never service-role keys.
 - Live test rows are marked with `pt3_sync_smoke_test` and cleaned up through soft delete.
 - Live Auth diagnostics may report only status/error classes such as `invalid_credentials`; they must not print emails, passwords, keys or tokens.
+
+## Server Analysis Privacy
+
+- Server analysis uses authenticated user JWTs and RLS.
+- Analysis Edge Functions must derive the user from verified Auth context, not payload `user_id`.
+- HealthKit-derived feature snapshots require `cloud_sync_allowed = true`.
+- Personalization feature snapshots require `cloud_sync_allowed = true`.
+- Analysis logs may include counts, status and durations, but not raw HealthKit samples, tokens, passwords or private workout notes.
+- Service-role keys remain forbidden in app code, SwiftPM targets, Xcode config, tests and Git.

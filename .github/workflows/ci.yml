@@ -12,6 +12,11 @@ on:
         required: false
         default: false
         type: boolean
+      run_live_analysis:
+        description: "Run live server analysis Edge Function smoke tests with GitHub Secrets"
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   governance:
@@ -64,6 +69,8 @@ jobs:
           test -f supabase/migrations/000002_rls_policies.sql
           test -f supabase/migrations/000003_indexes.sql
           test -f supabase/migrations/000004_sync_rpc.sql
+          test -f supabase/migrations/000005_analysis_engine.sql
+          test -f supabase/migrations/000009_analysis_invalidation_queue.sql
           grep -R "enable row level security" supabase/migrations
           grep -R "auth.uid()" supabase/migrations
 
@@ -132,3 +139,50 @@ jobs:
         run: |
           set -euo pipefail
           swift test --filter SupabaseLiveSmokeTests
+
+  live-server-analysis-smoke:
+    name: Manual live server analysis smoke
+    runs-on: macos-latest
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_live_analysis == true }}
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+      SUPABASE_ENABLE_SYNC: ${{ secrets.SUPABASE_ENABLE_SYNC }}
+      PT3_ENABLE_LIVE_SUPABASE_TESTS: ${{ secrets.PT3_ENABLE_LIVE_SUPABASE_TESTS }}
+      PT3_ENABLE_LIVE_ANALYSIS_TESTS: ${{ secrets.PT3_ENABLE_LIVE_ANALYSIS_TESTS }}
+      PT3_TEST_SUPABASE_EMAIL: ${{ secrets.PT3_TEST_SUPABASE_EMAIL }}
+      PT3_TEST_SUPABASE_PASSWORD: ${{ secrets.PT3_TEST_SUPABASE_PASSWORD }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify required live analysis secrets exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          required=(
+            SUPABASE_URL
+            SUPABASE_PUBLISHABLE_KEY
+            SUPABASE_ENABLE_SYNC
+            PT3_ENABLE_LIVE_SUPABASE_TESTS
+            PT3_ENABLE_LIVE_ANALYSIS_TESTS
+            PT3_TEST_SUPABASE_EMAIL
+            PT3_TEST_SUPABASE_PASSWORD
+          )
+          for name in "${required[@]}"; do
+            if [ -z "${!name:-}" ]; then
+              missing+=("$name")
+            fi
+          done
+          if [ "${#missing[@]}" -gt 0 ]; then
+            printf 'Missing required GitHub Secret: %s\n' "${missing[@]}"
+            exit 1
+          fi
+          echo "Required live analysis secrets are configured."
+
+      - name: Run live server analysis smoke tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          swift test --filter ServerAnalysisLiveSmokeTests

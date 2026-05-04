@@ -22,6 +22,18 @@ Service-role and secret keys must never be stored in the app, Xcode config, Swif
 - `cardio_prescriptions`
 - `personalization_model_states`
 - `sync_mutation_receipts`
+- `analysis_runs`
+- `analysis_run_items`
+- `server_muscle_analytics_snapshots`
+- `data_quality_reports`
+- `data_quality_issues`
+- `recommendation_audits`
+- `recommendation_signals`
+- `recommendation_guardrails`
+- `recommendation_outcomes`
+- `feature_snapshots`
+- `analytics_invalidation_queue`
+- `analysis_job_logs`
 
 Every user-data table has a user-bound key. Most tables use `user_id`; `profiles.id` equals `auth.uid()`.
 
@@ -43,7 +55,21 @@ As of 2026-05-04, Supabase CLI `2.95.4` is installed and the repository is linke
 
 `SupabaseLiveSmokeTests` now passes against the linked remote database. The live proof covers Supabase Auth sign-in, unauthenticated RLS denial, authenticated own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency. No service-role key is used for these checks.
 
-In CI, live Supabase smoke tests must remain manual-only through `workflow_dispatch` and GitHub Secrets. Default push and pull request CI runs static migration/RLS validation and package tests without backend credentials.
+In CI, live Supabase smoke tests and live server analysis smoke tests must remain manual-only through `workflow_dispatch` and GitHub Secrets. Default push and pull request CI runs static migration/RLS validation and package tests without backend credentials.
+
+## Server Analysis
+
+Migrations 000005-000009 add a backend intelligence layer for auditability and recomputation:
+
+- versioned analysis runs with engine/science/seed versions
+- server muscle analytics snapshots
+- data quality reports and issues
+- recommendation audits, signals and guardrails
+- recommendation outcomes
+- versioned feature snapshots
+- lightweight invalidation queue triggers
+
+The analysis layer is RLS-protected and user-scoped. Triggers only enqueue invalidations; they do not run heavy recomputation. Edge Functions use the user's JWT and do not require service-role keys for user-initiated analysis.
 
 ## Idempotency
 
@@ -54,6 +80,14 @@ Client-generated IDs are authoritative for identity. Tables that sync client-cre
 `sync-workout-batch` is scaffolded for a future transactional batch endpoint. It currently validates that an Authorization header exists and returns a deliberate not-implemented response. MVP app sync uses direct RLS-protected REST upserts through authenticated user tokens.
 
 `health` is a lightweight function scaffold for deployment checks.
+
+Analysis Edge Functions are deployed for:
+
+- `analysis-health`
+- `data-quality-scan`
+- `recompute-user-analytics`
+- `audit-recommendations`
+- `label-recommendation-outcomes`
 
 ## Limitations
 

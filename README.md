@@ -30,6 +30,7 @@ PPL x2 is the bootstrap template for early data collection. The long-term produc
 - `Sources/AdaptiveTrainingOS`: daily adaptive training, cardio, interference and response modeling.
 - `Sources/PersonalizedLearningKit`: local-first personalization and guarded learning models.
 - `Sources/SupabaseSyncKit`: optional async Supabase sync queue, consent gates, DTO mappers, retry/backoff and conflict resolution.
+- `Sources/ServerAnalysisKit`: Swift wrappers and rule-based validators for backend analysis, audit and Edge Function calls.
 - `Sources/PT3HealthKitIntegration`: privacy-first HealthKit adapters.
 - `Sources/PT3WatchApp`: compact watch logging and connectivity.
 - `Sources/PT3AppUI`: SwiftUI app shell and screens.
@@ -74,6 +75,7 @@ Use `xcrun simctl list devices available` first and replace simulator names with
 - Focused Adaptive Training OS tests: `swift test --filter AdaptiveTrainingOSTests`
 - Focused Supabase sync tests: `swift test --filter SupabaseSyncKitTests`
 - Opt-in live Supabase smoke tests: source ignored Supabase env first, ensure `SUPABASE_ENABLE_SYNC=true`, then run `swift test --filter SupabaseLiveSmokeTests`
+- Opt-in live server analysis smoke tests: source ignored Supabase env first, ensure analysis functions are deployed, then run `PT3_ENABLE_LIVE_ANALYSIS_TESTS=true swift test --filter ServerAnalysisLiveSmokeTests`
 - Full package test run: `swift test`
 - macOS app shell preview: `scripts/run-mac-preview.sh`
 - iOS simulator build: `xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -destination 'platform=iOS Simulator,name=<available iPhone>' build`
@@ -81,7 +83,7 @@ Use `xcrun simctl list devices available` first and replace simulator names with
 
 ## CI
 
-The default GitHub Actions workflow runs governance checks, committed-whitespace checks, static secret checks, Supabase migration/RLS static validation, `swift build` and `swift test`. Live Supabase smoke tests do not run on push or pull request events. They are available only through manual `workflow_dispatch` with GitHub Secrets configured.
+The default GitHub Actions workflow runs governance checks, committed-whitespace checks, static secret checks, Supabase migration/RLS static validation, `swift build` and `swift test`. Live Supabase and live server analysis smoke tests do not run on push or pull request events. They are available only through manual `workflow_dispatch` with GitHub Secrets configured.
 
 ## Documentation Index
 
@@ -105,7 +107,7 @@ Supabase sync is optional and disabled when config is missing. The app uses only
 
 Live Supabase smoke tests require local ignored environment values for `PT3_TEST_SUPABASE_EMAIL` and `PT3_TEST_SUPABASE_PASSWORD`. A second test user can be added through `PT3_TEST_SUPABASE_EMAIL_2` and `PT3_TEST_SUPABASE_PASSWORD_2` for cross-user RLS validation.
 
-As of 2026-05-04, the linked Supabase project has migrations 000001-000004 applied on both local and remote. `SupabaseLiveSmokeTests` passes against the remote database, covering Auth sign-in, unauthenticated RLS denial, own-row RLS, optional cross-user RLS when both users are configured, workout batch sync and duplicate-batch idempotency.
+As of 2026-05-04, the linked Supabase project has migrations 000001-000009 applied on both local and remote. `SupabaseLiveSmokeTests` passes against the remote database, covering Auth sign-in, unauthenticated RLS denial, own-row RLS, optional cross-user RLS when both users are configured, workout batch sync and duplicate-batch idempotency. `ServerAnalysisLiveSmokeTests` passes against deployed analysis Edge Functions for data quality scanning, server recompute, recommendation audit and outcome labeling.
 
 ## Project Status
 

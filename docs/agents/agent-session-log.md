@@ -1,5 +1,191 @@
 # Agent Session Log
 
+## Session 2026-05-04 — Strong import Settings workflow
+
+### Goal
+
+- Add the Strong import UI workflow under Settings > Data and make exercise mapping automatic.
+
+### Inputs read
+
+- `AGENTS.md`
+- Product vision, architecture overview and SwiftUI UI-pattern guidance.
+- Existing Settings, AppShell, PT3AppEnvironment, SwiftData model and PT3AppUI test conventions.
+- Existing `StrongImportKit` parser and mapper.
+
+### Changes made
+
+- Added `StrongExerciseMappingPreview` records to import previews.
+- Expanded deterministic Strong-to-PT3 exercise name mappings for more Strong export names.
+- Kept ambiguous biomechanics names, such as cable pull-through and dumbbell side bend, review-required instead of auto-mapping them to non-equivalent seed exercises.
+- Added `StrongImportSettingsViewModel` and `StrongImportSettingsView`.
+- Added a `Strong importeren` navigation row under Settings > Data.
+- Kept import/reset actions hidden until a preview or error state exists.
+- Added duplicate-safe local apply behavior through `PT3AppEnvironment.applyImportedWorkoutSessions`.
+- Added Strong import UI tests and updated architecture/design/log documentation.
+
+### Files touched
+
+- `Package.swift`
+- `Sources/StrongImportKit/**`
+- `Sources/PT3AppUI/AppShell/PT3AppEnvironment.swift`
+- `Sources/PT3AppUI/Settings/PT3SettingsView.swift`
+- `Sources/PT3AppUI/Settings/StrongImportSettingsView.swift`
+- `Sources/PT3AppUI/ViewModels/StrongImportSettingsViewModel.swift`
+- `Tests/StrongImportKitTests/StrongWorkoutImporterTests.swift`
+- `Tests/PT3AppUITests/StrongImportSettingsViewModelTests.swift`
+- Strong import architecture, data-model, screen-map and log docs.
+
+### Tests run
+
+- `swift test --filter StrongImportKitTests`
+- `swift test --filter StrongImportSettingsViewModelTests`
+- `swift test`
+- `xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -configuration Debug -destination 'platform=iOS Simulator,id=77E19D35-A890-4208-862E-0026274AB464' -derivedDataPath /tmp/pt3-codex-derived build`
+- `xcrun simctl install 77E19D35-A890-4208-862E-0026274AB464 /tmp/pt3-codex-derived/Build/Products/Debug-iphonesimulator/PT3iOSApp.app`
+- `xcrun simctl launch 77E19D35-A890-4208-862E-0026274AB464 com.pt3.preview`
+- `xcrun simctl io 77E19D35-A890-4208-862E-0026274AB464 screenshot /tmp/pt3-ios-final-launch.png`
+
+### Tests not run
+
+- End-to-end simulator automation of the iOS document picker with a real Strong CSV selection was not run.
+- Live Supabase/server-analysis smoke tests remained disabled in the default test run.
+
+### Decisions
+
+- The UI shows mappings and warnings before applying data.
+- Ambiguous exercise names are imported as review-required custom IDs rather than forced into biomechanically mismatched seed records.
+- Applying an import appends only new sessions and skips duplicates; it does not overwrite or delete existing user data.
+- Durable SwiftData persistence is follow-up because the current app shell still keeps workout sessions in memory.
+
+### Issues / risks
+
+- Time/distance-only Strong rows remain skipped until cardio-specific import models exist.
+- The branch already contains unrelated server-analysis changes, so commit scope should be handled carefully.
+
+### Next recommended action
+
+- Add SwiftData-backed apply persistence and a dedicated cardio/time-distance import path.
+
+## Session 2026-05-04 — Server analysis backend
+
+### Goal
+
+- Add the backend intelligence layer for synced training data analysis, validation, audit and recomputation.
+
+### Inputs read
+
+- `AGENTS.md`
+- Supabase backend, async sync, sync architecture, security/privacy and testing docs.
+- Evidence, hypertrophy, recovery, neuromuscular fatigue, cardio and personalized learning docs.
+- Current Supabase migrations, functions and SupabaseSyncKit tests.
+
+### Changes made
+
+- Added migrations 000005-000009 for analysis runs, data quality reports/issues, recommendation audits/signals/guardrails, outcomes, feature snapshots and invalidation queue.
+- Added lightweight invalidation triggers for workout/session/set/recovery/body metric/recommendation changes.
+- Added analysis Edge Functions with Auth/JWT checks and RLS-scoped writes.
+- Added `ServerAnalysisKit` with rule-based validators, audit engines, outcome labeling, feature snapshot consent checks and an injectable Edge Function client.
+- Added unit/static tests plus opt-in live analysis smoke tests.
+- Updated architecture, testing, Supabase and risk documentation.
+
+### Files touched
+
+- `Package.swift`
+- `Sources/ServerAnalysisKit/**`
+- `Tests/ServerAnalysisKitTests/**`
+- `supabase/migrations/000005_analysis_engine.sql` through `000009_analysis_invalidation_queue.sql`
+- `supabase/functions/analysis-health/**`
+- `supabase/functions/data-quality-scan/**`
+- `supabase/functions/recompute-user-analytics/**`
+- `supabase/functions/audit-recommendations/**`
+- `supabase/functions/label-recommendation-outcomes/**`
+- Backend analysis documentation.
+
+### Tests run
+
+- `swift build`
+- `swift test --filter ServerAnalysisKitTests`
+- `set -a; source .env.local; set +a; PT3_ENABLE_LIVE_ANALYSIS_TESTS=true swift test --filter ServerAnalysisLiveSmokeTests`
+- `supabase db push --dry-run`
+- `supabase db push`
+- `supabase migration list`
+
+### Tests not run
+
+- Xcode simulator build was not run; this backend analysis step changed SwiftPM modules, SQL and Edge Functions only.
+
+### Decisions
+
+- Backend analysis is an audit/recompute layer, not a recommendation generator.
+- Edge Functions use user JWTs and RLS, not service-role keys.
+- Feature snapshots block HealthKit-derived or personalization data unless cloud consent is explicit.
+
+### Issues / risks
+
+- Scheduled/admin analysis processing is not implemented.
+- Server analytics snapshots are MVP summaries and carry modest confidence until full server science parity is implemented.
+
+### Next recommended action
+
+- Split unrelated existing Strong import changes before making a clean server-analysis commit, or explicitly approve committing both scopes.
+
+## Session 2026-05-04 — Strong CSV import module
+
+### Goal
+
+- Add a migration module for workout data exported from the Strong app.
+
+### Inputs read
+
+- `AGENTS.md`
+- Product vision, architecture overview, task execution rules and testing strategy.
+- Strong CSV header/sample rows from the user-provided export.
+- Existing `WorkoutSession`, `WorkoutExercise`, `WorkoutSet` and package target conventions.
+
+### Changes made
+
+- Added `StrongImportKit` with CSV parsing, Strong row validation, deterministic exercise matching and reviewable migration previews.
+- Added unit tests for session grouping, seed exercise mapping, unmatched exercise review warnings, time/distance-only row skipping, header validation, CSV quoting and duration parsing.
+- Updated architecture/data-model/log documentation.
+
+### Files touched
+
+- `Package.swift`
+- `Sources/StrongImportKit/**`
+- `Tests/StrongImportKitTests/**`
+- `docs/architecture/overview.md`
+- `docs/architecture/module-map.md`
+- `docs/architecture/data-model.md`
+- `docs/logs/change-log.md`
+- `docs/logs/work-log.md`
+
+### Tests run
+
+- `swift test --filter StrongImportKitTests`
+- `swift build`
+- `swift test`
+- `git diff --check`
+
+### Tests not run
+
+- Xcode simulator build was not run; this change is a SwiftPM import module with no UI integration yet.
+
+### Decisions
+
+- Import produces a preview only; it does not write to persistence, enqueue sync, overwrite existing workouts or delete data.
+- Strong CSV has no RIR, rest or tempo fields, so those are not inferred.
+- Time/distance-only rows are skipped with warnings until cardio-specific import models exist.
+
+### Issues / risks
+
+- Current branch already had unrelated `Package.swift` and Supabase/ServerAnalysisKit changes before this work.
+- Applying previews to SwiftData and exposing UI review controls are follow-up work.
+
+### Next recommended action
+
+- Add an in-app import review/apply flow that lets the user confirm sessions and exercise mappings before persistence.
+
 ## Session 2026-05-04 — CI and remote readiness
 
 ### Goal

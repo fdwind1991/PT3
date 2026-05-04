@@ -29,6 +29,11 @@ supabase link --project-ref <project-ref>
 supabase db push
 supabase functions deploy health
 supabase functions deploy sync-workout-batch
+supabase functions deploy analysis-health --use-api
+supabase functions deploy data-quality-scan --use-api
+supabase functions deploy recompute-user-analytics --use-api
+supabase functions deploy audit-recommendations --use-api
+supabase functions deploy label-recommendation-outcomes --use-api
 ```
 
 For local Edge Function secrets, use a local file that is ignored by Git:
@@ -97,3 +102,5 @@ If Auth returns `invalid_credentials`, treat authenticated RLS and workout sync 
 On 2026-05-04, Supabase CLI `2.95.4` is available and the repository is linked to project `ohchhaebwiqoxqnsvfvp`. `supabase db push` has been run outside Git, and `supabase migration list` shows local and remote migrations matched for 000001-000004. The linked project uses Postgres major version 17, so `supabase/config.toml` is set to `major_version = 17`.
 
 The ignored `.env.local` file now sources without shell parse errors. `SupabaseLiveSmokeTests` passes against the linked remote database, covering Auth, RLS and workout batch sync/idempotency without service-role keys.
+
+Migrations 000005-000009 add server analysis tables and are applied to the linked remote project. Analysis Edge Functions have been deployed with `--use-api`; `ServerAnalysisLiveSmokeTests` passes when `PT3_ENABLE_LIVE_ANALYSIS_TESTS=true` is supplied locally.

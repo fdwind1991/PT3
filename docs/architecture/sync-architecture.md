@@ -49,6 +49,12 @@ Client-generated IDs define identity. Newer `updated_at` wins for simple fields,
 
 See `docs/architecture/async-workout-sync.md` and `docs/architecture/supabase-backend.md`.
 
+## Server Analysis Layer
+
+Synced data can be recomputed server-side without changing the local-first app contract. The server analysis layer stores versioned `analysis_runs`, data quality reports, recommendation audits, outcome labels and feature snapshots. It uses Edge Functions with the authenticated user's JWT and RLS.
+
+Workout, set, body metric, recovery metric and recommendation changes enqueue lightweight invalidation rows in `analytics_invalidation_queue`. The triggers do not recompute analytics inline; they only mark what needs analysis.
+
 ## Live Smoke Testing
 
 `SupabaseLiveSmokeTests` are opt-in and require:
@@ -65,4 +71,4 @@ Optional cross-user RLS checks use:
 
 Without those values, live tests skip and the normal suite remains green.
 
-On 2026-05-04, the linked remote project showed local/remote migration parity for 000001-000004. `SupabaseLiveSmokeTests` passed against the remote database, proving Auth sign-in, unauthenticated RLS denial, own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency.
+On 2026-05-04, the linked remote project showed local/remote migration parity for 000001-000009. `SupabaseLiveSmokeTests` passed against the remote database, proving Auth sign-in, unauthenticated RLS denial, own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency. `ServerAnalysisLiveSmokeTests` passed against deployed analysis Edge Functions.

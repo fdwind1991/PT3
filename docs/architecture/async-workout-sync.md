@@ -53,3 +53,9 @@ The observer catches queueing errors as warnings. It does not block the local wo
 ## Live Validation Status
 
 As of 2026-05-04, the remote schema is migrated and `SupabaseLiveSmokeTests` passes against the linked database. The live proof covers authenticated workout batch sync and duplicate-batch idempotency while preserving the local-first contract.
+
+## Analytics Invalidation
+
+Migrations 000005-000009 add `analytics_invalidation_queue` and lightweight triggers for synced workout, set, recovery, body metric and recommendation changes. These triggers enqueue analysis work only. They do not recompute analytics inline, and they do not change the workout logging path.
+
+Server analysis Edge Functions can later process invalidations asynchronously and write versioned analysis runs, data quality reports, recommendation audits, outcome labels and feature snapshots.

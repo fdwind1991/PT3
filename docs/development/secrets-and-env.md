@@ -67,6 +67,10 @@ Default CI must not require secrets. Manual live backend smoke tests require the
 - `PT3_TEST_SUPABASE_EMAIL`
 - `PT3_TEST_SUPABASE_PASSWORD`
 
+Manual live server analysis smoke tests also require:
+
+- `PT3_ENABLE_LIVE_ANALYSIS_TESTS`
+
 Optional cross-user RLS checks use:
 
 - `PT3_TEST_SUPABASE_EMAIL_2`

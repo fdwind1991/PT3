@@ -4,6 +4,130 @@
 
 ### Summary
 
+- Added a Settings > Data workflow for Strong CSV imports.
+- Added explicit automatic exercise mapping rows to `StrongImportPreview`.
+- Added an apply path that appends only new imported sessions to local app state and skips duplicate session IDs.
+- Kept biomechanically ambiguous Strong exercise names review-required instead of forcing a risky automatic match.
+
+### Files changed
+
+- `Package.swift`
+- `Sources/StrongImportKit/**`
+- `Sources/PT3AppUI/AppShell/PT3AppEnvironment.swift`
+- `Sources/PT3AppUI/Settings/**`
+- `Sources/PT3AppUI/ViewModels/StrongImportSettingsViewModel.swift`
+- `Tests/StrongImportKitTests/**`
+- `Tests/PT3AppUITests/StrongImportSettingsViewModelTests.swift`
+- Architecture, data-model, screen-map, change-log and agent-session documentation.
+
+### Tests run
+
+- `swift test --filter StrongImportKitTests`
+- `swift test --filter StrongImportSettingsViewModelTests`
+- `swift test`
+- `xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -configuration Debug -destination 'platform=iOS Simulator,id=77E19D35-A890-4208-862E-0026274AB464' -derivedDataPath /tmp/pt3-codex-derived build`
+- `xcrun simctl install 77E19D35-A890-4208-862E-0026274AB464 /tmp/pt3-codex-derived/Build/Products/Debug-iphonesimulator/PT3iOSApp.app`
+- `xcrun simctl launch 77E19D35-A890-4208-862E-0026274AB464 com.pt3.preview`
+- `xcrun simctl io 77E19D35-A890-4208-862E-0026274AB464 screenshot /tmp/pt3-ios-final-launch.png`
+
+### Decisions made
+
+- Show automatic mappings and review-required exercises before applying an import.
+- Prefer review-required custom exercise IDs over confident-looking but biomechanically wrong mappings.
+- Keep the apply action explicit and duplicate-safe; no existing sessions are overwritten.
+- Keep durable SwiftData persistence as follow-up because the current app shell still uses in-memory `PT3AppEnvironment.sessions`.
+
+### Risks / follow-up
+
+- The visual simulator smoke confirmed launch and the Strong import screen during development, but the file picker and actual CSV selection were not automated end-to-end.
+- Live Supabase/server-analysis smoke tests are opt-in and remained skipped during the default `swift test` run.
+- A dedicated cardio import path is still needed for time/distance-only Strong rows.
+
+## 2026-05-04
+
+### Summary
+
+- Added server analysis backend migrations 000005-000009 for versioned analysis runs, data quality, recommendation audit, outcomes, feature snapshots and invalidation queue.
+- Added `ServerAnalysisKit` with rule-based data quality, recommendation audit, outcome labeling, feature snapshot consent checks and Edge Function client wrappers.
+- Added and deployed analysis Edge Functions for health, data quality scanning, analytics recompute, recommendation audit and outcome labeling.
+- Live analysis smoke passed against the linked Supabase project.
+
+### Files changed
+
+- `Package.swift`
+- `Sources/ServerAnalysisKit/**`
+- `Tests/ServerAnalysisKitTests/**`
+- `supabase/migrations/000005_analysis_engine.sql`
+- `supabase/migrations/000006_data_quality.sql`
+- `supabase/migrations/000007_recommendation_audit.sql`
+- `supabase/migrations/000008_feature_snapshots_and_outcomes.sql`
+- `supabase/migrations/000009_analysis_invalidation_queue.sql`
+- `supabase/functions/analysis-health/**`
+- `supabase/functions/data-quality-scan/**`
+- `supabase/functions/recompute-user-analytics/**`
+- `supabase/functions/audit-recommendations/**`
+- `supabase/functions/label-recommendation-outcomes/**`
+- Server analysis architecture and development docs.
+
+### Tests run
+
+- `swift build`
+- `swift test --filter ServerAnalysisKitTests`
+- `set -a; source .env.local; set +a; PT3_ENABLE_LIVE_ANALYSIS_TESTS=true swift test --filter ServerAnalysisLiveSmokeTests`
+- `supabase db push --dry-run`
+- `supabase db push`
+- `supabase migration list`
+- Edge Function deploys with `supabase functions deploy <name> --use-api`
+
+### Decisions made
+
+- Use user JWT plus RLS for user-initiated analysis functions.
+- Keep triggers lightweight: enqueue invalidations only, no heavy recompute in triggers.
+- Store engine/science/seed versions on analysis runs and snapshots.
+- Keep backend recompute MVP confidence modest until server-side science parity is expanded.
+
+### Risks / follow-up
+
+- No remote Git push was performed.
+- Scheduled/admin analysis jobs remain future work.
+- Existing unrelated `StrongImportKit` work is present in the working tree and should be handled separately.
+
+## 2026-05-04
+
+### Summary
+
+- Added `StrongImportKit` as a SwiftPM module for Strong CSV workout migration previews.
+- Parsed Strong exports into imported `WorkoutSession` values with stable IDs, deterministic exercise-name matching and review warnings.
+- Kept the import side-effect free: no SwiftData writes, sync enqueueing, deletion or overwrite behavior.
+
+### Files changed
+
+- `Package.swift`
+- `Sources/StrongImportKit/**`
+- `Tests/StrongImportKitTests/**`
+- Architecture, data-model, change-log and agent-session documentation.
+
+### Tests run
+
+- `swift test --filter StrongImportKitTests`
+- `swift build`
+- `swift test`
+- `git diff --check`
+
+### Decisions made
+
+- Preserve unmatched Strong exercise names as review-required custom exercise IDs instead of forcing uncertain seed matches.
+- Do not infer RIR, tempo or rest from Strong CSV because the export does not contain those fields.
+- Skip time/distance-only rows for now because `WorkoutSet` requires reps; cardio migration should get a dedicated importer path.
+
+### Risks / follow-up
+
+- UI/import-apply persistence flow is not implemented yet.
+
+## 2026-05-04
+
+### Summary
+
 - Checked git status, recent commits and remote configuration after the green checkpoint commit.
 - Found no configured Git remote, so no push was performed.
 - Hardened GitHub Actions CI to run governance/static checks, `swift build` and `swift test` by default.

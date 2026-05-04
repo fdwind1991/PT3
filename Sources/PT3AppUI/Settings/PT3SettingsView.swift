@@ -46,6 +46,11 @@ public struct PT3SettingsView: View {
             }
 
             Section("Data") {
+                NavigationLink {
+                    StrongImportSettingsView(environment: environment)
+                } label: {
+                    Label("Strong importeren", systemImage: "tray.and.arrow.down")
+                }
                 Button {
                 } label: {
                     Label("Export voorbereiden", systemImage: "square.and.arrow.up")
