@@ -16,6 +16,7 @@ The app may learn:
 - Failure exposure tolerance.
 - Cardio dose and modality response.
 - Cardio interference patterns.
+- Bodyweight-relative strength trends and profile-context confidence.
 
 The app must not learn unrestricted training programs, medical claims or anabolic-enhanced assumptions.
 
@@ -31,6 +32,19 @@ The app must not learn unrestricted training programs, medical claims or anaboli
 - Cardio interference: at least 3 relevant cardio plus lower-body training sequences.
 
 Below threshold, the app uses evidence-informed defaults and explains that personal data is insufficient.
+
+## Profile Context
+
+`ProfileLearningContext` may improve early confidence and normalization when the user provides body mass, height, training experience, training-norm sex or strength baselines.
+
+Rules:
+
+- Profile priors are weak.
+- Missing profile data is valid and lowers confidence instead of blocking the app.
+- Bodyweight-relative e1RM trends can be used when body mass is known.
+- Training-norm sex may affect normalized strength score only, not raw load/reps/e1RM.
+- Personal training history overrides profile priors once data thresholds are met.
+- Profile context cannot override safety guardrails.
 
 ## Learning Methods
 

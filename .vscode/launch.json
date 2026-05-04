@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Fitness App}",
+            "name": "Debug PT3MacPreviewApp",
+            "target": "PT3MacPreviewApp",
+            "configuration": "debug",
+            "preLaunchTask": "swift: Build Debug PT3MacPreviewApp"
+        },
+        {
+            "type": "swift",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Fitness App}",
+            "name": "Release PT3MacPreviewApp",
+            "target": "PT3MacPreviewApp",
+            "configuration": "release",
+            "preLaunchTask": "swift: Build Release PT3MacPreviewApp"
+        }
+    ]
+}

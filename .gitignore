@@ -35,6 +35,14 @@ fastlane/test_output/
 .env
 .env.*
 !.env.example
+!supabase/.env.example
+supabase/.env
+supabase/.env.*
+!supabase/.env.example
+supabase/.temp/
+Config/Local.xcconfig
+Config/Supabase.local.xcconfig
+*.secrets.xcconfig
 .netrc
 *.p8
 *.p12

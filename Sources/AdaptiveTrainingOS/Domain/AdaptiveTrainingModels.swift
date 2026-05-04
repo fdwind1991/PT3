@@ -321,6 +321,7 @@ public struct AdaptiveTrainingContext: Codable, Equatable, Sendable {
     public var availableTimeMinutes: Int?
     public var userEnergyPhase: EnergyPhase
     public var priorityMusclesOverride: [MuscleId]
+    public var profileContext: AdaptiveProfileContext?
 
     public init(
         userId: EntityID,
@@ -341,7 +342,8 @@ public struct AdaptiveTrainingContext: Codable, Equatable, Sendable {
         adherenceScore: Double = 0.8,
         availableTimeMinutes: Int? = nil,
         userEnergyPhase: EnergyPhase = .unknown,
-        priorityMusclesOverride: [MuscleId] = []
+        priorityMusclesOverride: [MuscleId] = [],
+        profileContext: AdaptiveProfileContext? = nil
     ) {
         self.userId = userId
         self.date = date
@@ -362,6 +364,6 @@ public struct AdaptiveTrainingContext: Codable, Equatable, Sendable {
         self.availableTimeMinutes = availableTimeMinutes
         self.userEnergyPhase = userEnergyPhase
         self.priorityMusclesOverride = priorityMusclesOverride.adaptiveUniquedPreservingOrder()
+        self.profileContext = profileContext
     }
 }
-

@@ -21,6 +21,7 @@ public struct FeatureExtractionService: Sendable {
             cardioFeatures: cardioFeatures(from: source),
             nutritionContextFeatures: source.nutritionContext,
             adherenceFeatures: source.adherence,
+            profileContext: source.profileContext,
             featureSchemaVersion: configuration.versions.featureSchemaVersion
         )
     }
@@ -180,6 +181,9 @@ public struct LearningDataPipelineService: Sendable {
         }
         if source.weeklyVolumeReport == nil {
             warnings.append("Muscle features empty because no weekly volume report was supplied.")
+        }
+        if source.profileContext == nil {
+            warnings.append("Profile context missing; personalization falls back to evidence-informed defaults with lower confidence.")
         }
 
         let snapshot = featureExtractionService.makeSnapshot(from: source)

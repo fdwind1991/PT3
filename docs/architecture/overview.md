@@ -14,8 +14,10 @@ PT 3.0 is organized as testable Swift modules with UI kept separate from busines
 - `MuscleAnalytics`: weekly muscle volume, balance and recovery debt.
 - `RecoveryEngine`: subjective and HealthKit recovery context.
 - `HealthKitIntegration`: HealthKit permissions and local data adapters.
+- `Profile`: profile setup, HealthKit profile import review, body metrics, strength normalization and profile context adapters.
 - `WatchApp`: compact watch logging, timers, heart rate and quick feedback.
 - `SyncEngine`: offline-first queueing, conflict resolution and backend API boundary.
+- `SupabaseSyncKit`: optional Supabase implementation of async sync, consent gates, DTO mapping, retry/backoff and conflict resolution.
 - `Dashboard`: legacy and detail dashboard surfaces that are being superseded by the Today-first shell.
 - `Settings`: privacy, export/delete, sync and preferences.
 
@@ -35,6 +37,15 @@ SwiftUI views map ViewModel UI state to components only. Business rules remain i
 
 `PT3MacPreviewApp` is a SwiftPM macOS preview executable that hosts `PT3AppUI.PT3AppContainerView` for local smoke testing before a full iOS/watchOS Xcode project exists. It must remain a thin app shell and must not contain product logic.
 
+## Native App Targets
+
+`PT3.xcodeproj` provides thin native simulator hosts without duplicating the SwiftPM source tree:
+
+- `PT3iOSApp` is the iOS app target and shared scheme. It hosts `PT3AppUI.PT3AppContainerView` through `Apps/PT3iOSApp/PT3iOSApp.swift` and uses placeholder bundle id `com.pt3.preview`.
+- `PT3WatchApp` is the shared watchOS scheme. The native target is named `PT3WatchAppHost` so Xcode can import the SwiftPM module named `PT3WatchApp` without build-product collisions. It uses placeholder bundle id `com.pt3.preview.watchkitapp` and companion id `com.pt3.preview`.
+
+These app entry points are wiring only. They inject demo/mock UI state where real persistence, HealthKit authorization and backend sync are not yet connected. They must not contain business logic.
+
 ## Data Flow
 
 HealthKit + user input + workout logs
@@ -48,6 +59,21 @@ HealthKit + user input + workout logs
 
 SwiftData/local persistence is the immediate source of truth. Sync is asynchronous and must not block logging.
 
+## Supabase Sync Flow
+
+Supabase is an optional backend, not a runtime dependency for workout logging:
+
+1. Local persistence stores workout sessions, exercises and sets immediately.
+2. `SyncQueueItem` records are created with client-generated IDs and idempotency keys.
+3. `SyncConsentService` blocks profile, HealthKit-derived and personalization payloads unless the matching consent flag is enabled.
+4. `SupabaseSyncService` flushes pending queue items only when config, auth and consent allow it.
+5. `SupabaseRemoteSyncRepository` upserts through authenticated client requests protected by RLS.
+6. `SupabaseSyncConflictResolver` keeps completed local workout data when remote state is incomplete or ambiguous.
+
+If Supabase config is missing, the client factory returns disabled sync and the app remains offline-capable.
+
+Remote status as of 2026-05-04: the linked Supabase project has migrations 000001-000004 applied and unauthenticated RLS denial is live-proven. Authenticated RLS and workout batch sync still require valid confirmed Supabase Auth test users before they can be counted as proven.
+
 ## Personalized Learning Flow
 
 Rule-based engines remain the safety authority. `PersonalizedLearningKit` calibrates those decisions per user:
@@ -60,3 +86,16 @@ Rule-based engines remain the safety authority. `PersonalizedLearningKit` calibr
 6. `LearningExplanationService` records why the app is confident, uncertain, blocked or downgraded.
 
 Core ML is optional and on-device only. If no model exists, or schema/consent/data thresholds fail, the app must keep working through interpretable fallback models.
+
+## Profile Context Flow
+
+Profile setup is an input adapter, not a programming authority:
+
+1. The user can enter profile fields manually or import selected HealthKit profile fields.
+2. Imported fields are reviewed and confirmed before updating `UserProfile`.
+3. `StrengthLevelService` converts optional strength baselines into bodyweight-relative movement profiles.
+4. `UpperLowerStrengthBalanceService` creates a confidence-scored balance signal.
+5. `TrainingNormProfileService` creates weak profile-priors for early personalization.
+6. `ProfileLearningContext` and `AdaptiveProfileContext` pass that context to learning/adaptive engines.
+
+Gender identity is not used for strength standards. Training-norm sex is optional and affects only normalized scores, never raw performance or hard-coded split decisions.

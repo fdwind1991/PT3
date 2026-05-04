@@ -18,9 +18,31 @@ The format is based on Keep a Changelog and this project uses semantic versionin
 - PersonalizedLearningKit module with interpretable feature snapshots, outcome labels, response models, guardrails, bandit scoring, Core ML fallback and privacy settings.
 - PersonalizedLearningKit unit tests for learning, guardrails, confidence, privacy and Core ML fallback.
 - Personalized learning science, architecture and ML testing documentation.
+- Native Xcode project with shared iOS and watchOS simulator schemes.
+- Minimal iOS and watchOS app entry points that reuse existing SwiftPM modules.
+- User profile setup models, body metrics, HealthKit profile import adapters and strength normalization services.
+- Profile setup SwiftUI flow and profile settings surface.
+- Profile context adapters for PersonalizedLearningKit and AdaptiveTrainingOS.
+- Unit tests for profile completeness, HealthKit import safety, strength levels, upper/lower balance, profile setup UI state and profile-context integration.
+- SupabaseSyncKit with async queue models, consent gates, retry scheduling, injectable Supabase client factory, workout batch sync and conflict resolution.
+- Supabase migrations for user-data tables, RLS policies, indexes, updated-at triggers, sync receipts and Edge Function scaffolds.
+- Supabase environment/config examples with secret-safe `.gitignore` rules.
+- Supabase sync tests for config safety, consent, queue behavior, batch sync, conflict resolution, migrations and payload mapping.
+- Workout persistence event protocol and Supabase queue observer for non-blocking workout write sync integration.
+- Opt-in Supabase live smoke test services for Auth, RLS and workout batch sync validation.
+- Observer-aware workout logging write-path helpers for session/exercise/set/finish queue events.
 
 ### Changed
 
+- Supabase sync enablement parsing now trims whitespace, handles surrounding quotes and accepts only `true`/`false`.
+- Supabase local project config now matches the linked remote Postgres major version 17.
+- Supabase remote migration status is documented as local/remote matched for migrations 000001-000004.
+- `PPLABTemplateGenerator` now uses an explicit `@Sendable` default exercise-ID closure to avoid Swift concurrency warnings without changing template behavior.
+
 ### Fixed
+
+- Local `.env.local` sync flag was corrected to a parseable enabled value without committing local config.
+- Ignored `.env.local` was rewritten into shell-safe `KEY='value'` assignments so live tests can source it without parse errors.
+- Remote `SupabaseLiveSmokeTests` now pass for Auth, RLS and workout batch sync/idempotency.
 
 ### Removed

@@ -1,0 +1,7 @@
+// PT 3.0 Supabase configuration example.
+// Copy to Config/Supabase.local.xcconfig and provide local values.
+// Do not commit local xcconfig files with real project values.
+
+SUPABASE_URL = https:/$()/your-project-ref.supabase.co
+SUPABASE_PUBLISHABLE_KEY = your-publishable-or-anon-key
+SUPABASE_ENABLE_SYNC = NO

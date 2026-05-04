@@ -8,11 +8,13 @@
 - `HypertrophyScienceKit` for muscle volume, recovery, neuromuscular fatigue and evidence rules.
 - `AdaptiveTrainingOS` for daily decisions, cardio status and exercise response primitives.
 - `ExerciseBiomechanicsSeedKit` for future exercise profile enrichment.
+- `PT3Core/Profile` for optional profile context, bodyweight-relative strength and weak priors.
 
 ## Services
 
 - `LearningDataPipelineService`: generates sanitized feature snapshots and warnings.
 - `FeatureExtractionService`: maps volume, recovery, neuromuscular and cardio context into feature vectors.
+- `PersonalizedProfileContextAdapter`: applies profile-context confidence modifiers and bodyweight-relative trend helpers.
 - `OutcomeLabelingService`: labels proxy outcomes from future performance, soreness, pain, adherence and cardio sequences.
 - `PersonalizationStateService`: stores local model state and supports reset.
 - `MuscleResponseModelService`: learns MEV/MAV/MRV, frequency, failure tolerance and recovery time.
@@ -48,4 +50,17 @@ Optional later services:
 
 ## Fallback
 
-The app must work without Core ML, cloud priors or HealthKit permission. Missing data lowers confidence and keeps defaults conservative.
+## Profile Context
+
+`LearningFeatureSnapshot` can carry `ProfileLearningContext` when available. This supports:
+
+- bodyweight-relative progression
+- strength-normalized feature interpretation
+- confidence adjustment when profile data is sparse
+- weak fallback priors before enough personal training data exists
+
+Profile context is optional. Missing data lowers confidence and keeps defaults conservative. Training-norm sex must never become a hard gendered programming rule.
+
+## Fallback
+
+The app must work without Core ML, cloud priors, profile data or HealthKit permission. Missing data lowers confidence and keeps defaults conservative.

@@ -23,6 +23,7 @@ public struct LearningFeatureSnapshot: Identifiable, Codable, Equatable, Sendabl
     public var cardioFeatures: CardioFeatureVector
     public var nutritionContextFeatures: NutritionContextFeatureVector
     public var adherenceFeatures: AdherenceFeatureVector
+    public var profileContext: ProfileLearningContext?
     public var generatedAt: Date
     public var featureSchemaVersion: String
 
@@ -37,6 +38,7 @@ public struct LearningFeatureSnapshot: Identifiable, Codable, Equatable, Sendabl
         cardioFeatures: CardioFeatureVector,
         nutritionContextFeatures: NutritionContextFeatureVector,
         adherenceFeatures: AdherenceFeatureVector,
+        profileContext: ProfileLearningContext? = nil,
         generatedAt: Date = Date(),
         featureSchemaVersion: String
     ) {
@@ -50,6 +52,7 @@ public struct LearningFeatureSnapshot: Identifiable, Codable, Equatable, Sendabl
         self.cardioFeatures = cardioFeatures
         self.nutritionContextFeatures = nutritionContextFeatures
         self.adherenceFeatures = adherenceFeatures
+        self.profileContext = profileContext
         self.generatedAt = generatedAt
         self.featureSchemaVersion = featureSchemaVersion
     }
@@ -331,4 +334,3 @@ public struct AdherenceFeatureVector: Codable, Equatable, Sendable {
         self.adherenceScore = adherenceScore.plClamped01()
     }
 }
-

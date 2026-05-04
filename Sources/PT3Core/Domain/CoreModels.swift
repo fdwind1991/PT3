@@ -7,6 +7,7 @@ public enum TrainingExperience: String, Codable, CaseIterable, Sendable {
     case intermediate
     case advanced
     case elite
+    case unknown
 }
 
 public enum TrainingGoal: String, Codable, CaseIterable, Sendable {
@@ -123,7 +124,7 @@ public enum ExerciseCategory: String, Codable, CaseIterable, Sendable {
     case conditioning
 }
 
-public enum MovementPattern: String, Codable, CaseIterable, Sendable {
+public enum MovementPattern: String, Codable, CaseIterable, Sendable, Hashable {
     case horizontalPush
     case verticalPush
     case fly
@@ -286,44 +287,98 @@ public struct SetTempo: Codable, Equatable, Sendable {
 public struct UserProfile: Identifiable, Codable, Equatable, Sendable {
     public var id: EntityID
     public var name: String
+    public var displayName: String
+    public var preferredName: String?
+    public var genderIdentity: GenderIdentity?
+    public var biologicalSexForTraining: BiologicalSexForTraining
+    public var trainingNormSex: TrainingNormSex
+    public var sexDataSource: ProfileDataSource
     public var birthYear: Int?
+    public var ageBand: AgeBand?
     public var sex: String?
     public var bodyweightKg: Double
+    public var currentBodyMassKg: Double?
+    public var bodyMassGoalKg: Double?
     public var heightCm: Double?
+    public var bodyFatPercentage: Double?
+    public var leanBodyMassKg: Double?
+    public var preferredUnits: UnitPreference
     public var trainingExperience: TrainingExperience
     public var goal: TrainingGoal
+    public var primaryGoal: TrainingGoal
     public var preferredSplit: SplitType
+    public var naturalBodybuildingAssumption: Bool
     public var availableEquipment: [Equipment]
     public var injuryConstraints: [String]
+    public var profileCompletenessScore: Double
+    public var healthKitProfileSyncEnabled: Bool
+    public var bodyMassAutoSyncEnabled: Bool
+    public var lastHealthKitProfileImportAt: Date?
     public var createdAt: Date
     public var updatedAt: Date
 
     public init(
         id: EntityID = UUID().uuidString,
         name: String,
+        displayName: String? = nil,
+        preferredName: String? = nil,
+        genderIdentity: GenderIdentity? = nil,
+        biologicalSexForTraining: BiologicalSexForTraining = .notSet,
+        trainingNormSex: TrainingNormSex = .unspecified,
+        sexDataSource: ProfileDataSource = .notSet,
         birthYear: Int? = nil,
+        ageBand: AgeBand? = nil,
         sex: String? = nil,
         bodyweightKg: Double,
+        currentBodyMassKg: Double? = nil,
+        bodyMassGoalKg: Double? = nil,
         heightCm: Double? = nil,
+        bodyFatPercentage: Double? = nil,
+        leanBodyMassKg: Double? = nil,
+        preferredUnits: UnitPreference = .metric,
         trainingExperience: TrainingExperience,
         goal: TrainingGoal,
+        primaryGoal: TrainingGoal? = nil,
         preferredSplit: SplitType = .pplAB,
+        naturalBodybuildingAssumption: Bool = true,
         availableEquipment: [Equipment] = Equipment.allCases,
         injuryConstraints: [String] = [],
+        profileCompletenessScore: Double = 0,
+        healthKitProfileSyncEnabled: Bool = false,
+        bodyMassAutoSyncEnabled: Bool = false,
+        lastHealthKitProfileImportAt: Date? = nil,
         createdAt: Date = Date(),
         updatedAt: Date = Date()
     ) {
         self.id = id
         self.name = name
+        self.displayName = displayName ?? name
+        self.preferredName = preferredName
+        self.genderIdentity = genderIdentity
+        self.biologicalSexForTraining = biologicalSexForTraining
+        self.trainingNormSex = trainingNormSex
+        self.sexDataSource = sexDataSource
         self.birthYear = birthYear
+        self.ageBand = ageBand ?? birthYear.map { AgeBand.fromBirthYear($0) }
         self.sex = sex
         self.bodyweightKg = bodyweightKg
+        self.currentBodyMassKg = currentBodyMassKg ?? bodyweightKg
+        self.bodyMassGoalKg = bodyMassGoalKg
         self.heightCm = heightCm
+        self.bodyFatPercentage = bodyFatPercentage
+        self.leanBodyMassKg = leanBodyMassKg
+        self.preferredUnits = preferredUnits
         self.trainingExperience = trainingExperience
         self.goal = goal
+        self.primaryGoal = primaryGoal ?? goal
         self.preferredSplit = preferredSplit
+        self.naturalBodybuildingAssumption = naturalBodybuildingAssumption
         self.availableEquipment = availableEquipment
         self.injuryConstraints = injuryConstraints
+        self.profileCompletenessScore = min(max(profileCompletenessScore, 0), 100)
+        self.healthKitProfileSyncEnabled = healthKitProfileSyncEnabled
+        self.bodyMassAutoSyncEnabled = bodyMassAutoSyncEnabled
+        self.lastHealthKitProfileImportAt = lastHealthKitProfileImportAt
         self.createdAt = createdAt
         self.updatedAt = updatedAt
     }

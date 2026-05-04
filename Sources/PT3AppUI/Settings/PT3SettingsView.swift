@@ -15,6 +15,11 @@ public struct PT3SettingsView: View {
                 LabeledContent("Naam", value: environment.profile.name)
                 LabeledContent("Doel", value: environment.profile.goal.rawValue)
                 LabeledContent("Split", value: "PPL A/B")
+                NavigationLink {
+                    ProfileSettingsView(profile: environment.profile)
+                } label: {
+                    Label("Profiel en trainingsnormen", systemImage: "person.crop.circle")
+                }
             }
 
             Section("Bibliotheek") {

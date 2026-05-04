@@ -13,6 +13,7 @@ public struct LearningSourceData: Codable, Equatable, Sendable {
     public var cardioStatus: CardioStatusSnapshot?
     public var nutritionContext: NutritionContextFeatureVector
     public var adherence: AdherenceFeatureVector
+    public var profileContext: ProfileLearningContext?
     public var contextWindow: LearningContextWindow
 
     public init(
@@ -25,6 +26,7 @@ public struct LearningSourceData: Codable, Equatable, Sendable {
         cardioStatus: CardioStatusSnapshot? = nil,
         nutritionContext: NutritionContextFeatureVector,
         adherence: AdherenceFeatureVector,
+        profileContext: ProfileLearningContext? = nil,
         contextWindow: LearningContextWindow = .last7Days
     ) {
         self.userId = userId
@@ -36,6 +38,7 @@ public struct LearningSourceData: Codable, Equatable, Sendable {
         self.cardioStatus = cardioStatus
         self.nutritionContext = nutritionContext
         self.adherence = adherence
+        self.profileContext = profileContext
         self.contextWindow = contextWindow
     }
 }
@@ -279,4 +282,3 @@ public struct GuardrailEvaluationContext: Codable, Equatable, Sendable {
         self.cardioInterferenceRisk = cardioInterferenceRisk.plClampedScore()
     }
 }
-

@@ -46,3 +46,9 @@ The learning layer can adjust the default hypertrophy rules only when data suppo
 - Exercise response can mark an exercise as `keep`, `rotateSoon`, `remove` or `insufficientData`.
 - Pain and excessive soreness lower reward even when short-term performance improves.
 - Learned recommendations remain user-reviewable and reversible.
+
+## Profile and Strength Context
+
+Bodyweight-relative strength and upper/lower balance are interpretation signals, not hypertrophy outcomes. They can improve baseline confidence and movement-priority explanations, but they must not replace effective stimulus, recovery, pain, performance trend or user preference.
+
+Training-norm sex can affect normalized strength score only. It must not create sex-based exercise selection, volume tolerance assumptions or split templates.

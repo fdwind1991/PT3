@@ -1,0 +1,99 @@
+# Supabase Setup
+
+This repository contains Supabase schema, RLS policy and Edge Function scaffolding, but no real project secrets.
+
+## Local Files
+
+- `supabase/config.toml`: local Supabase project config.
+- `supabase/migrations`: schema, RLS, indexes and sync helper SQL.
+- `supabase/functions`: Edge Function scaffolds.
+- `supabase/.env.example`: example variables only.
+
+Do not commit `.env`, `.env.local`, service-role keys or project-specific secrets.
+
+## Create a Project
+
+1. Create a Supabase project.
+2. Enable Supabase Auth.
+3. Apply migrations through Supabase CLI or dashboard SQL tools.
+4. Copy the project URL and publishable/anon key into local Xcode config.
+5. Keep service-role keys only in Supabase dashboard secrets or trusted server environments.
+
+## CLI
+
+If the Supabase CLI is installed:
+
+```sh
+supabase --version
+supabase link --project-ref <project-ref>
+supabase db push
+supabase functions deploy health
+supabase functions deploy sync-workout-batch
+```
+
+For local Edge Function secrets, use a local file that is ignored by Git:
+
+```sh
+supabase secrets set --env-file supabase/.env.local
+```
+
+## App Configuration
+
+The app reads:
+
+- `SUPABASE_URL`
+- `SUPABASE_PUBLISHABLE_KEY` or `SUPABASE_ANON_KEY`
+- `SUPABASE_ENABLE_SYNC`
+
+If any required value is missing, sync stays disabled and the app keeps working offline.
+
+`SUPABASE_ENABLE_SYNC` must be `true` or `false`. Whitespace and surrounding single/double quotes are accepted, but values such as `yes`, `1` or `enabled` are treated as invalid and leave sync disabled.
+
+## Validation
+
+Run:
+
+```sh
+swift build
+swift test --filter SupabaseSyncKitTests
+git diff --check
+```
+
+If Supabase CLI is available, run `supabase --version`. Database linting can be added once a linked local project exists.
+
+## Live Smoke Tests
+
+Add these only to ignored local environment files:
+
+```sh
+SUPABASE_ENABLE_SYNC=true
+PT3_ENABLE_LIVE_SUPABASE_TESTS=true
+PT3_TEST_SUPABASE_EMAIL=...
+PT3_TEST_SUPABASE_PASSWORD=...
+```
+
+Optional second user for cross-user RLS:
+
+```sh
+PT3_TEST_SUPABASE_EMAIL_2=...
+PT3_TEST_SUPABASE_PASSWORD_2=...
+```
+
+Run without printing values:
+
+```sh
+set -a
+source .env.local
+set +a
+swift test --filter SupabaseLiveSmokeTests
+```
+
+The live test signs in via Supabase Auth, verifies RLS behavior, performs a direct RLS-protected workout batch upsert, verifies idempotency by repeating the batch, then soft-deletes smoke rows.
+
+If Auth returns `invalid_credentials`, treat authenticated RLS and workout sync as blocked. Confirm that the test users exist, email/password Auth is enabled, the users are confirmed when email confirmation is required, and the ignored local credentials match those users. Do not print the credentials while diagnosing.
+
+## Current CLI Status
+
+On 2026-05-04, Supabase CLI `2.95.4` is available and the repository is linked to project `ohchhaebwiqoxqnsvfvp`. `supabase db push` has been run outside Git, and `supabase migration list` shows local and remote migrations matched for 000001-000004. The linked project uses Postgres major version 17, so `supabase/config.toml` is set to `major_version = 17`.
+
+The ignored `.env.local` file now sources without shell parse errors. `SupabaseLiveSmokeTests` passes against the linked remote database, covering Auth, RLS and workout batch sync/idempotency without service-role keys.

@@ -12,3 +12,57 @@ PT 3.0 is offline-first.
 
 HealthKit data must not be synced unless the user explicitly enables it.
 
+## Supabase MVP
+
+`SupabaseSyncKit` is the first concrete backend adapter. It keeps the same local-first contract:
+
+- App config comes from Info.plist, xcconfig or process environment.
+- Missing config returns disabled sync mode.
+- Supabase URL plus publishable/anon key are allowed for client-authenticated requests.
+- Service-role keys are forbidden in app code, SwiftPM, Xcode config and Git.
+- Remote writes use authenticated user tokens plus RLS.
+- Queue items are retried with exponential backoff.
+- Workout records have high queue priority; analytics and personalization state are lower priority.
+- HealthKit-derived and personalization payloads are blocked unless explicit consent flags are enabled.
+- `WorkoutPersistenceEvent` in `PT3Core` lets local workout writes notify sync observers without importing Supabase.
+- `SyncQueueWorkoutObserver` converts those events to queue items and never blocks the local write path.
+- `WorkoutLoggingService` can be initialized with persistence observers so session, exercise, set and finish writes queue sync work from the concrete workout logging lifecycle while preserving local-first behavior.
+- `SUPABASE_ENABLE_SYNC` accepts only `true` or `false` after trimming whitespace and surrounding quotes. Invalid values disable sync safely and produce only non-secret diagnostic messages.
+
+## Tables Synced
+
+- `profiles`
+- `body_metric_snapshots`
+- `workout_sessions`
+- `workout_exercises`
+- `workout_sets`
+- `recovery_metrics`
+- `muscle_analytics_snapshots`
+- `coach_recommendations`
+- `daily_training_decisions`
+- `cardio_prescriptions`
+- `personalization_model_states`
+
+## Conflict Handling
+
+Client-generated IDs define identity. Newer `updated_at` wins for simple fields, newer `deleted_at` wins for soft deletes, and child workout sets merge by client-generated ID. A remote response that omits a local set must never delete that completed set.
+
+See `docs/architecture/async-workout-sync.md` and `docs/architecture/supabase-backend.md`.
+
+## Live Smoke Testing
+
+`SupabaseLiveSmokeTests` are opt-in and require:
+
+- `SUPABASE_ENABLE_SYNC=true`
+- `PT3_ENABLE_LIVE_SUPABASE_TESTS=true`
+- `PT3_TEST_SUPABASE_EMAIL`
+- `PT3_TEST_SUPABASE_PASSWORD`
+
+Optional cross-user RLS checks use:
+
+- `PT3_TEST_SUPABASE_EMAIL_2`
+- `PT3_TEST_SUPABASE_PASSWORD_2`
+
+Without those values, live tests skip and the normal suite remains green.
+
+On 2026-05-04, the linked remote project showed local/remote migration parity for 000001-000004. `SupabaseLiveSmokeTests` passed against the remote database, proving Auth sign-in, unauthenticated RLS denial, own-row RLS, cross-user RLS when both ignored test users are configured, workout batch sync and duplicate-batch idempotency.

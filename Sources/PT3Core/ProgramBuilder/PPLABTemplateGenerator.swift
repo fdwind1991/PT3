@@ -22,7 +22,11 @@ public struct ProgramTemplateRequest: Sendable {
 public struct PPLABTemplateGenerator: Sendable {
     private let exerciseID: @Sendable (String) -> EntityID
 
-    public init(exerciseID: @escaping @Sendable (String) -> EntityID = ExerciseSeedData.exerciseID(for:)) {
+    public init(
+        exerciseID: @escaping @Sendable (String) -> EntityID = { name in
+            ExerciseSeedData.exerciseID(for: name)
+        }
+    ) {
         self.exerciseID = exerciseID
     }
 

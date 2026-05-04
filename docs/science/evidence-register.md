@@ -11,3 +11,6 @@
 | SCI-007 | Tonnage is supporting metric, not primary hypertrophy metric | moderateMetaAnalysis | 0.80 | hypertrophy literature | Yes | 2026 | Tonnage cannot replace effective stimulus and muscle contribution. |
 | SCI-008 | Exercise coefficients are estimates and require confidence scoring | biomechanicsModel | 0.90 | biomechanics model | Yes | 2026 | Machine curves and individual technique vary. |
 | SCI-009 | Personalized learning calibrates safe rules but cannot override them | expertHeuristic | 0.88 | software safety and coaching consensus | Yes | 2026 | ML can rank or calibrate safe options only; guardrails block unsafe actions. |
+| SCI-010 | Sex/training-norm context affects strength normalization only | expertHeuristic | 0.76 | strength standards and privacy model | Yes | 2026 | Training-norm sex can change normalized score, never raw performance or hard-coded programming. |
+| SCI-011 | Bodyweight-relative strength is a context metric | expertHeuristic | 0.74 | strength standards and coaching consensus | Yes | 2026 | e1RM/bodyweight helps compare baselines but is not a complete hypertrophy metric. |
+| SCI-012 | Personal training history supersedes profile priors | expertHeuristic | 0.86 | personalization safety model | Yes | 2026 | Broad priors are weak and decay as user-specific data accumulates. |

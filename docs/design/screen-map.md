@@ -13,6 +13,8 @@
 - Recommendation Detail
 - Cardio Prescription
 - Onboarding
+- Profile Setup
+- Profile Settings
 - Settings
 
 ## Watch Screens
@@ -23,6 +25,17 @@
 - Cardio prescription
 - Post-session prompts
 
+## Profile Setup Flow
+
+- Intro
+- Basics
+- Gender identity / training-norm sex
+- Body metrics
+- HealthKit profile import review
+- Training experience and goal
+- Optional strength baseline
+- Review
+
 ## Current Runtime Status
 
-The SwiftUI shell runs through `PT3MacPreviewApp` for local preview. A real iOS/watchOS Xcode app target and scheme are still pending, so the repository does not yet claim true iOS simulator installation.
+The SwiftUI shell runs through `PT3MacPreviewApp` for local preview and through thin `PT3iOSApp` / `PT3WatchApp` simulator schemes. Production signing, HealthKit capabilities and watch embedding remain pending.

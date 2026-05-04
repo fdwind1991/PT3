@@ -1,0 +1,515 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A00000000000000000001001 /* PT3iOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000002001 /* PT3iOSApp.swift */; };
+		A00000000000000000001002 /* PT3WatchAppEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000002002 /* PT3WatchAppEntry.swift */; };
+		A00000000000000000003001 /* PT3AppUI in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000004001 /* PT3AppUI */; };
+		A00000000000000000003002 /* PT3Core in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000004002 /* PT3Core */; };
+		A00000000000000000003003 /* PT3HealthKitIntegration in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000004003 /* PT3HealthKitIntegration */; };
+		A00000000000000000003004 /* HypertrophyScienceKit in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000004004 /* HypertrophyScienceKit */; };
+		A00000000000000000003005 /* ExerciseBiomechanicsSeedKit in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000004005 /* ExerciseBiomechanicsSeedKit */; };
+		A00000000000000000003006 /* AdaptiveTrainingOS in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000004006 /* AdaptiveTrainingOS */; };
+		A00000000000000000003007 /* PersonalizedLearningKit in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000004007 /* PersonalizedLearningKit */; };
+		A00000000000000000003008 /* PT3WatchApp in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000004008 /* PT3WatchApp */; };
+		A00000000000000000003009 /* PT3Core in Frameworks */ = {isa = PBXBuildFile; productRef = A00000000000000000004002 /* PT3Core */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000002001 /* PT3iOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PT3iOSApp.swift; sourceTree = "<group>"; };
+		A00000000000000000002002 /* PT3WatchAppEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PT3WatchAppEntry.swift; sourceTree = "<group>"; };
+		A00000000000000000002003 /* PT3iOSApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PT3iOSApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A00000000000000000002004 /* PT3WatchAppHost.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PT3WatchAppHost.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A00000000000000000005001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000003001 /* PT3AppUI in Frameworks */,
+				A00000000000000000003002 /* PT3Core in Frameworks */,
+				A00000000000000000003003 /* PT3HealthKitIntegration in Frameworks */,
+				A00000000000000000003004 /* HypertrophyScienceKit in Frameworks */,
+				A00000000000000000003005 /* ExerciseBiomechanicsSeedKit in Frameworks */,
+				A00000000000000000003006 /* AdaptiveTrainingOS in Frameworks */,
+				A00000000000000000003007 /* PersonalizedLearningKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000005002 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000003008 /* PT3WatchApp in Frameworks */,
+				A00000000000000000003009 /* PT3Core in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A00000000000000000006001 = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000006004 /* Apps */,
+				A00000000000000000006003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A00000000000000000006003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000002003 /* PT3iOSApp.app */,
+				A00000000000000000002004 /* PT3WatchAppHost.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A00000000000000000006004 /* Apps */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000006005 /* PT3iOSApp */,
+				A00000000000000000006006 /* PT3WatchApp */,
+			);
+			path = Apps;
+			sourceTree = "<group>";
+		};
+		A00000000000000000006005 /* PT3iOSApp */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000002001 /* PT3iOSApp.swift */,
+			);
+			path = PT3iOSApp;
+			sourceTree = "<group>";
+		};
+		A00000000000000000006006 /* PT3WatchApp */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000002002 /* PT3WatchAppEntry.swift */,
+			);
+			path = PT3WatchApp;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A00000000000000000007001 /* PT3iOSApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000008001 /* Build configuration list for PBXNativeTarget "PT3iOSApp" */;
+			buildPhases = (
+				A00000000000000000009001 /* Sources */,
+				A00000000000000000005001 /* Frameworks */,
+				A00000000000000000009003 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PT3iOSApp;
+			packageProductDependencies = (
+				A00000000000000000004001 /* PT3AppUI */,
+				A00000000000000000004002 /* PT3Core */,
+				A00000000000000000004003 /* PT3HealthKitIntegration */,
+				A00000000000000000004004 /* HypertrophyScienceKit */,
+				A00000000000000000004005 /* ExerciseBiomechanicsSeedKit */,
+				A00000000000000000004006 /* AdaptiveTrainingOS */,
+				A00000000000000000004007 /* PersonalizedLearningKit */,
+			);
+			productName = PT3iOSApp;
+			productReference = A00000000000000000002003 /* PT3iOSApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A00000000000000000007002 /* PT3WatchAppHost */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A00000000000000000008002 /* Build configuration list for PBXNativeTarget "PT3WatchAppHost" */;
+			buildPhases = (
+				A00000000000000000009002 /* Sources */,
+				A00000000000000000005002 /* Frameworks */,
+				A00000000000000000009004 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PT3WatchAppHost;
+			packageProductDependencies = (
+				A00000000000000000004008 /* PT3WatchApp */,
+				A00000000000000000004002 /* PT3Core */,
+			);
+			productName = PT3WatchAppHost;
+			productReference = A00000000000000000002004 /* PT3WatchAppHost.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					A00000000000000000007001 = {
+						CreatedOnToolsVersion = 26.4.1;
+					};
+					A00000000000000000007002 = {
+						CreatedOnToolsVersion = 26.4.1;
+					};
+				};
+			};
+			buildConfigurationList = A00000000000000000008003 /* Build configuration list for PBXProject "PT3" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A00000000000000000006001;
+			packageReferences = (
+				A00000000000000000004000 /* XCLocalSwiftPackageReference "." */,
+			);
+			productRefGroup = A00000000000000000006003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A00000000000000000007001 /* PT3iOSApp */,
+				A00000000000000000007002 /* PT3WatchAppHost */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A00000000000000000009003 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000009004 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A00000000000000000009001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000001001 /* PT3iOSApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A00000000000000000009002 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A00000000000000000001002 /* PT3WatchAppEntry.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		A00000000000000000010001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = auto;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		A00000000000000000010002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = auto;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		A00000000000000000010003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "PT 3.0";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pt3.preview;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A00000000000000000010004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "PT 3.0";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pt3.preview;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A00000000000000000010005 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "PT 3.0 Watch";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.pt3.preview;
+				INFOPLIST_KEY_WKApplication = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pt3.preview.watchkitapp;
+				PRODUCT_MODULE_NAME = PT3WatchAppHost;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		A00000000000000000010006 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = "PT 3.0 Watch";
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.pt3.preview;
+				INFOPLIST_KEY_WKApplication = YES;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.pt3.preview.watchkitapp;
+				PRODUCT_MODULE_NAME = PT3WatchAppHost;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A00000000000000000008001 /* Build configuration list for PBXNativeTarget "PT3iOSApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000010003 /* Debug */,
+				A00000000000000000010004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000008002 /* Build configuration list for PBXNativeTarget "PT3WatchAppHost" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000010005 /* Debug */,
+				A00000000000000000010006 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A00000000000000000008003 /* Build configuration list for PBXProject "PT3" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A00000000000000000010001 /* Debug */,
+				A00000000000000000010002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A00000000000000000004000 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A00000000000000000004001 /* PT3AppUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000004000 /* XCLocalSwiftPackageReference "." */;
+			productName = PT3AppUI;
+		};
+		A00000000000000000004002 /* PT3Core */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000004000 /* XCLocalSwiftPackageReference "." */;
+			productName = PT3Core;
+		};
+		A00000000000000000004003 /* PT3HealthKitIntegration */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000004000 /* XCLocalSwiftPackageReference "." */;
+			productName = PT3HealthKitIntegration;
+		};
+		A00000000000000000004004 /* HypertrophyScienceKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000004000 /* XCLocalSwiftPackageReference "." */;
+			productName = HypertrophyScienceKit;
+		};
+		A00000000000000000004005 /* ExerciseBiomechanicsSeedKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000004000 /* XCLocalSwiftPackageReference "." */;
+			productName = ExerciseBiomechanicsSeedKit;
+		};
+		A00000000000000000004006 /* AdaptiveTrainingOS */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000004000 /* XCLocalSwiftPackageReference "." */;
+			productName = AdaptiveTrainingOS;
+		};
+		A00000000000000000004007 /* PersonalizedLearningKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000004000 /* XCLocalSwiftPackageReference "." */;
+			productName = PersonalizedLearningKit;
+		};
+		A00000000000000000004008 /* PT3WatchApp */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A00000000000000000004000 /* XCLocalSwiftPackageReference "." */;
+			productName = PT3WatchApp;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A00000000000000000000001 /* Project object */;
+}

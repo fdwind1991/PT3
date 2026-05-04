@@ -21,14 +21,54 @@ Core data families:
 - Personalization model versions
 - Privacy consent settings
 - Sync metadata
+- Profile setup and training-norm context
+- Body metrics snapshots
+- Strength baseline entries
+- Movement strength profiles
+- Upper/lower strength balance
+- Profile learning/adaptive context
+- Supabase sync queue items, consent state and remote DTOs
 
 Data model changes require tests, DTO review and documentation updates. Privacy-sensitive fields must be marked and evaluated before sync.
+
+## Supabase Sync Models
+
+`SupabaseSyncKit` maps local domain records to backend DTOs without making Supabase a source of truth for active logging.
+
+- `SyncQueueItem`: local mutation envelope with entity type, operation, payload JSON, idempotency key, retry state and consent requirements.
+- `SyncConsentState`: separate opt-in flags for workout, profile, HealthKit-derived, analytics, recommendation and personalization sync.
+- `WorkoutSyncBatch`: session, exercises and sets grouped for async workout upload.
+- `Supabase*DTO`: snake_case payloads matching Supabase migrations.
+- `SupabaseRemoteIDMapping`: optional remote ID/server timestamp mapping after successful upsert.
+- `SyncConflictRecord` and `SyncConflictResolution`: merge helpers for scalar fields and workout child rows.
+
+HealthKit-derived DTOs must include explicit sync permission context. Personalization model state must include `cloud_sync_allowed`.
+
+## User Profile and Strength Normalization Models
+
+`UserProfile` separates identity display from training normalization:
+
+- `genderIdentity`: optional profile/display context only.
+- `biologicalSexForTraining`: optional physiology/training-prior context with explicit source.
+- `trainingNormSex`: optional `male`/`female`/`unspecified` value used only by heuristic strength-normalization providers.
+
+Profile data supports interpretation, not hard programming decisions. Incomplete profiles are valid.
+
+Supporting models:
+
+- `BodyMetricsSnapshot`: confirmed or imported body metrics with source and confidence.
+- `HealthKitImportedProfile`: temporary import review payload; it must be confirmed before applying to `UserProfile`.
+- `StrengthBaselineEntry`: optional movement-pattern baseline with load, reps, RIR and e1RM estimate.
+- `MovementStrengthProfile`: bodyweight-relative movement strength and heuristic strength level.
+- `UpperLowerStrengthBalance`: press/pull/squat/hinge balance signal with confidence.
+- `TrainingNormProfile`: weak profile-derived priors for early personalization.
+- `ProfileLearningContext` and `AdaptiveProfileContext`: adapters passed into learning and adaptive engines.
 
 ## Personalized Learning Models
 
 `PersonalizedLearningKit` stores model state as calibration data, not as a source of unchecked training decisions.
 
-- `LearningFeatureSnapshot`: derived features for a daily, rolling or mesocycle context. It must not include raw HealthKit samples.
+- `LearningFeatureSnapshot`: derived features for a daily, rolling or mesocycle context. It can include `ProfileLearningContext`; it must not include raw HealthKit samples.
 - `TrainingOutcomeLabel`: proxy outcome labels for performance, fatigue, soreness, pain, adherence and cardio interference.
 - `PersonalizedMuscleModelState`: MEV/MAV/MRV estimates, frequency, failure tolerance, soreness sensitivity and recovery-time estimate.
 - `PersonalizedExerciseModelState`: keep/rotate/remove, personalized stimulus, fatigue, joint-stress risk and reward posterior.

@@ -28,11 +28,17 @@ PPL x2 is the bootstrap template for early data collection. The long-term produc
 - `Sources/HypertrophyScienceKit`: evidence-informed hypertrophy scoring and recommendations.
 - `Sources/ExerciseBiomechanicsSeedKit`: exercise, biomechanics and stimulus seed database.
 - `Sources/AdaptiveTrainingOS`: daily adaptive training, cardio, interference and response modeling.
+- `Sources/PersonalizedLearningKit`: local-first personalization and guarded learning models.
+- `Sources/SupabaseSyncKit`: optional async Supabase sync queue, consent gates, DTO mappers, retry/backoff and conflict resolution.
 - `Sources/PT3HealthKitIntegration`: privacy-first HealthKit adapters.
 - `Sources/PT3WatchApp`: compact watch logging and connectivity.
 - `Sources/PT3AppUI`: SwiftUI app shell and screens.
+- `Apps/PT3iOSApp`: minimal iOS app entry point that hosts the existing SwiftUI shell.
+- `Apps/PT3WatchApp`: minimal watchOS app entry point that hosts the existing watch views.
+- `PT3.xcodeproj`: shared iOS/watchOS simulator project wired to the SwiftPM modules.
 - `Tests`: unit tests for logic modules.
 - `docs`: product, architecture, science, development, agent and ADR documentation.
+- `supabase`: SQL migrations, RLS policies and Edge Function scaffolds for the optional backend.
 
 ## Quick Start
 
@@ -53,14 +59,25 @@ Run the current SwiftUI app shell on macOS for local preview:
 scripts/run-mac-preview.sh
 ```
 
-Xcode iOS/watchOS app schemes are pending until the Xcode project is initialized. Do not invent iOS/watchOS scheme names in CI or docs.
+Build the native simulator apps through Xcode:
+
+```sh
+xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -destination 'platform=iOS Simulator,name=iPhone 17' build
+xcodebuild -project PT3.xcodeproj -scheme PT3WatchApp -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' build
+```
+
+Use `xcrun simctl list devices available` first and replace simulator names with devices installed on the machine.
 
 ## Build and Test Commands
 
 - SwiftPM build: `swift build`
 - Focused Adaptive Training OS tests: `swift test --filter AdaptiveTrainingOSTests`
+- Focused Supabase sync tests: `swift test --filter SupabaseSyncKitTests`
+- Opt-in live Supabase smoke tests: source ignored Supabase env first, ensure `SUPABASE_ENABLE_SYNC=true`, then run `swift test --filter SupabaseLiveSmokeTests`
 - Full package test run: `swift test`
 - macOS app shell preview: `scripts/run-mac-preview.sh`
+- iOS simulator build: `xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -destination 'platform=iOS Simulator,name=<available iPhone>' build`
+- watchOS simulator build: `xcodebuild -project PT3.xcodeproj -scheme PT3WatchApp -destination 'platform=watchOS Simulator,name=<available watch>' build`
 
 ## Documentation Index
 
@@ -80,6 +97,12 @@ Use feature branches and small coherent commits. Do not commit or rewrite histor
 
 No secrets, API keys, direct database credentials or HealthKit exports belong in the repository. Health data is sensitive and should be local-only unless the user explicitly enables sync. Backend communication must go through a secure API and token storage should use Keychain.
 
+Supabase sync is optional and disabled when config is missing. The app uses only Supabase URL plus publishable/anon key for authenticated client requests. Service-role keys must never be placed in the app, Xcode config, SwiftPM package or Git. See [docs/development/secrets-and-env.md](docs/development/secrets-and-env.md) and [docs/architecture/supabase-backend.md](docs/architecture/supabase-backend.md).
+
+Live Supabase smoke tests require local ignored environment values for `PT3_TEST_SUPABASE_EMAIL` and `PT3_TEST_SUPABASE_PASSWORD`. A second test user can be added through `PT3_TEST_SUPABASE_EMAIL_2` and `PT3_TEST_SUPABASE_PASSWORD_2` for cross-user RLS validation.
+
+As of 2026-05-04, the linked Supabase project has migrations 000001-000004 applied on both local and remote. `SupabaseLiveSmokeTests` passes against the remote database, covering Auth sign-in, unauthenticated RLS denial, own-row RLS, optional cross-user RLS when both users are configured, workout batch sync and duplicate-batch idempotency.
+
 ## Project Status
 
-This is an early engineering repository with SwiftPM modules for core logic, hypertrophy science, exercise seed data, HealthKit integration, watchOS scaffolding and adaptive training decisions. Governance and documentation are now being formalized for long-term development.
+This is an early engineering repository with SwiftPM modules for core logic, hypertrophy science, exercise seed data, HealthKit integration, watchOS scaffolding and adaptive training decisions. A minimal Xcode project now runs the existing iOS and watchOS shells in simulator using placeholder bundle identifiers.

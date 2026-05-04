@@ -1,5 +1,412 @@
 # Agent Session Log
 
+## Session 2026-05-04 — Warning-clean checkpoint
+
+### Goal
+
+- Remove the final Swift concurrency warning, validate the full repo including live Supabase smoke, scan for secrets and create a safe checkpoint commit.
+
+### Inputs read
+
+- `AGENTS.md`
+- Current git status, build output, full package tests and live Supabase smoke status.
+
+### Changes made
+
+- Replaced the `ExerciseSeedData.exerciseID(for:)` default function reference in `PPLABTemplateGenerator` with an explicit `@Sendable` closure.
+- Updated logs/changelog and Supabase status docs to reflect warning-clean build and live backend proof.
+
+### Files touched
+
+- `Sources/PT3Core/ProgramBuilder/PPLABTemplateGenerator.swift`
+- `CHANGELOG.md`
+- Supabase status, work-log, risk-log and agent-session documentation.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `swift test --filter PT3CoreTests`
+- `swift test --filter SupabaseSyncKitTests`
+- `set -a; source .env.local; set +a; swift test --filter SupabaseLiveSmokeTests`
+- `git diff --check`
+
+### Tests not run
+
+- No Xcode simulator build was run in this warning-clean checkpoint step.
+
+### Decisions
+
+- Keep the PPL template and exercise IDs unchanged.
+- Avoid broad Sendable conformance or warning suppression.
+- Keep HealthKit-derived and personalization cloud sync defaults disabled.
+
+### Issues / risks
+
+- None introduced by the warning fix.
+
+### Next recommended action
+
+- Use the checkpoint as the baseline for follow-up app persistence/signing/CI work.
+
+## Session 2026-05-04 — Supabase live proof follow-up
+
+### Goal
+
+- Run the real remote Supabase proof after migrations were pushed, without leaking secrets, changing UI, adding science/ML/training logic, enabling HealthKit/personalization cloud sync defaults, using service-role keys or committing.
+
+### Inputs read
+
+- `AGENTS.md`
+- Supabase backend, async sync, sync architecture, security/privacy, setup, secrets/env, environment and risk docs.
+- Current Supabase live smoke tests and `.env.local` presence checks.
+
+### Changes made
+
+- Rewrote ignored `.env.local` into shell-safe assignments without printing values.
+- Updated `supabase/config.toml` from Postgres major version 15 to 17 to match the linked project.
+- Documented remote migration parity and the live smoke status.
+
+### Files touched
+
+- `supabase/config.toml`
+- README, changelog and Supabase setup/sync/security/log documentation.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `swift test --filter PT3CoreTests`
+- `set -a; source .env.local; set +a; swift test --filter SupabaseSyncKitTests`
+- `set -a; source .env.local; set +a; swift test --filter SupabaseLiveSmokeTests`
+- `supabase --version`
+- `supabase migration list`
+- `git diff --check`
+
+### Tests not run
+
+- No Xcode simulator build was run; this task touched backend validation and docs only.
+
+### Decisions
+
+- Count live unauthenticated RLS as proven.
+- Do not count authenticated RLS, cross-user RLS, workout batch sync or idempotency as proven while Supabase Auth rejects both configured test credential sets.
+- Do not create remote Auth users without explicit approval.
+
+### Issues / risks
+
+- Supabase Auth returns `invalid_credentials` for both ignored local test credential sets.
+- Authenticated remote workout sync remains blocked until valid confirmed test users exist.
+
+### Next recommended action
+
+- Create or confirm two normal Supabase Auth test users, update ignored `.env.local`, then rerun `set -a; source .env.local; set +a; swift test --filter SupabaseLiveSmokeTests`.
+
+## Session 2026-05-04 — Supabase remote validation attempt
+
+### Goal
+
+- Make Supabase live-proven against the real remote database without leaking secrets, changing UI, adding science/ML/training logic, enabling HealthKit/personalization cloud sync by default, using service-role keys or committing.
+
+### Inputs read
+
+- `AGENTS.md`
+- Supabase backend, async workout sync, sync architecture, security/privacy, setup, secrets/env, environment and risk docs.
+- Current Supabase config provider, workout logging service and sync queue observer code.
+
+### Changes made
+
+- Hardened `SUPABASE_ENABLE_SYNC` parsing to accept only trimmed/quoted `true` or `false`.
+- Corrected the ignored local sync-enable flag to parse as enabled without printing any config values.
+- Added observer-aware async write-path helpers to `WorkoutLoggingService`.
+- Added auth gating to `SyncQueueWorkoutObserver` so unauthenticated queue items can become `blockedByAuth`.
+- Added/updated tests for parser behavior, non-blocking workout write events and unauthenticated queue gating.
+- Attempted live unauthenticated RLS smoke; remote endpoint responded `404`, so the schema/migrations are not remote-proven.
+
+### Files touched
+
+- `Sources/PT3Core/Config/SupabaseConfigProvider.swift`
+- `Sources/PT3Core/WorkoutLogging/WorkoutLoggingService.swift`
+- `Sources/SupabaseSyncKit/Services/SyncQueueWorkoutObserver.swift`
+- `Tests/PT3CoreTests/WorkoutPersistenceEventTests.swift`
+- `Tests/SupabaseSyncKitTests/SupabaseSyncKitTests.swift`
+- Relevant Supabase, sync, security, environment and log docs.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `swift test --filter SupabaseSyncKitTests`
+- `swift test --filter PT3CoreTests`
+- `PT3_ENABLE_LIVE_SUPABASE_TESTS=true swift test --filter SupabaseLiveSmokeTests/testLiveUnauthenticatedRLSWhenEnabled`
+- `supabase projects list`
+- `supabase migration list`
+- `git diff --check`
+
+### Tests not run
+
+- Authenticated live Auth/RLS/workout sync did not run because test-user credentials are missing.
+- Remote migration push did not run because `SUPABASE_PROJECT_REF` and Supabase CLI auth/access token are missing.
+- Cross-user RLS did not run because second test-user credentials are missing.
+
+### Decisions
+
+- Remote `404` is treated as missing schema/migration state, not a successful RLS block.
+- No project link, migration push, Edge Function success or workout sync success is claimed without real remote proof.
+
+### Issues / risks
+
+- Remote PT3 tables are not available at the configured endpoint yet.
+- Project linking and migration push are blocked by missing project ref/access token.
+
+### Next recommended action
+
+- Add ignored `SUPABASE_PROJECT_REF`, run Supabase login/access token setup, push migrations, add Supabase Auth test users, then rerun the full `SupabaseLiveSmokeTests`.
+
+## Session 2026-05-04 — Supabase live smoke preparation
+
+### Goal
+
+- Validate Supabase against a real database where possible and prove async workout sync with Auth + RLS without UI, science, ML, HealthKit sync defaults, personalization cloud defaults, service-role keys, secret printing or commits.
+
+### Inputs read
+
+- `AGENTS.md`
+- Supabase backend, async sync, sync architecture, security/privacy and environment docs.
+- Existing SupabaseSyncKit and PT3Core workout logging code.
+
+### Changes made
+
+- Installed Supabase CLI via Homebrew.
+- Added PT3Core workout persistence event/observer protocol.
+- Added Supabase queue observer that creates queue items for session/exercise/set writes and marks finished sessions batch-ready.
+- Added opt-in live smoke services for Supabase Auth, RLS and workout batch sync.
+- Added opt-in live smoke tests that skip by default when env flags/credentials are missing.
+- Added static migration/RLS checks and a manual SQL RLS smoke file.
+- Updated docs/logs for live test env vars, CLI status and migration validation blockers.
+
+### Files touched
+
+- `Sources/PT3Core/WorkoutLogging/WorkoutPersistenceEvents.swift`
+- `Sources/SupabaseSyncKit/**`
+- `Tests/PT3CoreTests/WorkoutPersistenceEventTests.swift`
+- `Tests/SupabaseSyncKitTests/**`
+- `supabase/tests/rls_smoke_test.sql`
+- Relevant docs and `CHANGELOG.md`.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `swift test --filter SupabaseSyncKitTests`
+- `swift test --filter PT3CoreTests`
+- `PT3_ENABLE_LIVE_SUPABASE_TESTS=true swift test --filter SupabaseLiveSmokeTests` with `.env.local` sourced; did not reach live DB because sync was not enabled and auth test credentials were absent.
+- `git diff --check`
+
+### Tests not run
+
+- Authenticated live Supabase smoke against remote Auth/RLS/workout tables was skipped because primary auth test credentials were absent.
+- Unauthenticated live RLS smoke was blocked before request because local `SUPABASE_ENABLE_SYNC` parsed false.
+- Remote migration push was not run because the project is not linked and no Supabase access token/login flow was available.
+
+### Decisions
+
+- Keep live database tests opt-in and safe for normal CI.
+- Do not wire a missing local xcconfig into the committed Xcode project.
+- Do not fake Edge Function batch success; direct RLS upsert remains the MVP smoke path.
+
+### Issues / risks
+
+- Local `supabase start` did not finish; Docker/Supabase local validation remains blocked.
+- Migrations still need to be applied to a real linked Supabase project.
+
+### Next recommended action
+
+- Add ignored live test credentials, link/apply migrations to the Supabase project, then run `PT3_ENABLE_LIVE_SUPABASE_TESTS=true swift test --filter SupabaseLiveSmokeTests`.
+
+## Session 2026-05-04 — Supabase offline-first sync
+
+### Goal
+
+- Set up a Supabase backend scaffold and async offline-first workout sync layer without adding UI redesign, science logic, ML logic, HealthKit cloud sync defaults, secrets or commits.
+
+### Inputs read
+
+- `AGENTS.md`
+- Existing sync, security, HealthKit and architecture docs.
+- Existing PT3Core workout models and prior abstract sync engine.
+
+### Changes made
+
+- Added Supabase config provider and example env/xcconfig files.
+- Added Supabase SQL migrations with user-data tables, RLS policies, indexes, triggers and sync receipts.
+- Added Edge Function scaffolds for health and future workout batch sync.
+- Added `SupabaseSyncKit` with queue models, consent service, retry scheduler, auth state, remote repository, REST client factory, workout batch sync and conflict resolver.
+- Added tests covering config safety, privacy defaults, queue behavior, batch mapping, conflict rules, migrations and HealthKit/personalization consent boundaries.
+- Updated sync, Supabase, security and environment documentation.
+
+### Files touched
+
+- `Sources/SupabaseSyncKit/**`
+- `Sources/PT3Core/Config/**`
+- `Tests/SupabaseSyncKitTests/**`
+- `supabase/**`
+- `Config/**`
+- `.env.example`
+- `.gitignore`
+- Relevant docs and `CHANGELOG.md`.
+
+### Tests run
+
+- `swift build`
+- `swift test --filter SupabaseSyncKitTests`
+
+### Tests not run
+
+- Full `swift test` pending final validation at the end of the task.
+- Live Supabase sync not run because no real project credentials should be committed.
+
+### Decisions
+
+- App sync uses authenticated RLS-protected upserts for MVP.
+- Service role is not part of the app code path.
+- All cloud sync categories default to disabled.
+- HealthKit-derived and personalization payloads require separate explicit consent.
+
+### Issues / risks
+
+- Edge Function transactional batch behavior remains scaffolded only.
+- Supabase CLI validation depends on local CLI availability.
+
+### Next recommended action
+
+- Run full SwiftPM validation and then wire queue creation into the local persistence boundary once SwiftData repositories are finalized.
+
+## Session 2026-05-04 — Profile setup and strength normalization
+
+### Goal
+
+- Build a User Profile Setup and Strength Normalization layer without adding new training logic, ML expansion, cloud behavior, medical claims or commits.
+
+### Inputs read
+
+- `AGENTS.md`
+- Existing PT3Core, PT3AppUI, PT3HealthKitIntegration, PersonalizedLearningKit and AdaptiveTrainingOS files.
+- Existing architecture, science, design and testing documentation.
+
+### Changes made
+
+- Added profile models for gender identity, biological sex for training, training-norm sex, body metrics, HealthKit import review, strength baselines, movement strength profiles, upper/lower balance, training-norm priors and cycle context.
+- Added Core profile services for validation, body metrics, heuristic strength levels, upper/lower balance and profile context building.
+- Added optional HealthKit profile import/observer adapters.
+- Added profile setup SwiftUI screens and ViewModel.
+- Added profile context to PersonalizedLearningKit feature snapshots and AdaptiveTrainingOS contexts.
+- Added unit tests covering the requested profile, HealthKit import, strength normalization, balance, UI state and integration rules.
+- Updated docs and logs.
+
+### Files touched
+
+- `Sources/PT3Core/Profile/**`
+- `Sources/PT3HealthKitIntegration/Profile/**`
+- `Sources/PT3AppUI/ProfileSetup/**`
+- `Sources/PersonalizedLearningKit/**`
+- `Sources/AdaptiveTrainingOS/**`
+- `Tests/**`
+- Relevant docs and `CHANGELOG.md`.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+
+### Tests not run
+
+- iOS/watchOS simulator run for the new profile flow; this pass focused on SwiftPM build/tests.
+
+### Decisions
+
+- Training-norm sex changes normalized strength scores only; raw load/reps/e1RM and programming remain user-performance driven.
+- HealthKit profile import is staged and confirmable, never silently applied.
+- Bodyweight auto-sync remains off by default.
+- Profile priors are weak and get superseded by personal training history.
+
+### Issues / risks
+
+- Strength standards are heuristic and must not be presented as exact percentiles.
+- Profile data persistence is not yet wired into SwiftData.
+- HealthKit profile import needs entitlement/device validation later.
+
+### Next recommended action
+
+- Wire profile persistence/settings storage once the local persistence boundary is finalized.
+
+## Session 2026-05-04 — Native iOS/watchOS simulator setup
+
+### Goal
+
+- Convert the SwiftPM/macOS preview scaffold into a real Xcode simulator setup for iOS and watchOS without adding product features, UI redesigns, science logic, ML logic, persistence, cloud behavior or commits.
+
+### Inputs read
+
+- `AGENTS.md`
+- `docs/architecture/overview.md`
+- `docs/architecture/watchos-architecture.md`
+- `docs/architecture/healthkit-architecture.md`
+- `docs/architecture/security-privacy.md`
+- `docs/development/getting-started.md`
+- `docs/development/environment-setup.md`
+- `Package.swift`
+- Existing macOS, iOS shell and watch SwiftUI entry/view files.
+
+### Changes made
+
+- Added `PT3.xcodeproj` with shared schemes `PT3iOSApp` and `PT3WatchApp`.
+- Added a thin iOS `@main` app entry that hosts `PT3AppContainerView`.
+- Added a thin watchOS `@main` app entry that hosts existing compact watch views with demo data.
+- Configured placeholder simulator bundle identifiers and watch companion metadata.
+- Updated development, architecture and log documentation with working commands and limitations.
+
+### Files touched
+
+- `PT3.xcodeproj/**`
+- `Apps/PT3iOSApp/PT3iOSApp.swift`
+- `Apps/PT3WatchApp/PT3WatchAppEntry.swift`
+- `README.md`
+- `CHANGELOG.md`
+- Selected development, architecture and log docs.
+
+### Tests run
+
+- `swift build`
+- `swift test`
+- `xcodebuild -version`
+- `xcrun simctl list devices available`
+- `xcodebuild -project PT3.xcodeproj -scheme PT3iOSApp -destination 'platform=iOS Simulator,name=iPhone 17' build`
+- `xcodebuild -project PT3.xcodeproj -scheme PT3WatchApp -destination 'platform=watchOS Simulator,name=Apple Watch Series 11 (46mm)' build`
+- `xcrun simctl install` and `xcrun simctl launch` for `com.pt3.preview` and `com.pt3.preview.watchkitapp`
+- `scripts/run-mac-preview.sh`
+
+### Tests not run
+
+- Xcode UI tests; no UI test targets were added for this setup-only pass.
+- Physical device signing/install; project uses placeholder simulator signing only.
+
+### Decisions
+
+- Kept the Xcode targets as thin hosts over existing SwiftPM modules.
+- Used `PT3WatchAppHost` as the native target name to avoid colliding with the SwiftPM product/module `PT3WatchApp`.
+- Did not enable HealthKit entitlements automatically because real signing/team configuration is pending.
+
+### Issues / risks
+
+- The watch app is buildable and launchable in simulator but not embedded into the iOS app bundle yet.
+- Placeholder bundle identifiers must be replaced before production signing.
+- HealthKit and workout capabilities need explicit configuration once real identifiers exist.
+
+### Next recommended action
+
+- Add a proper iOS/watchOS companion embedding/signing configuration once the Apple developer team, bundle identifiers and capabilities are known.
+
 ## Session 2026-05-03 — Premium SwiftUI UI/UX layer
 
 ### Goal

@@ -25,3 +25,27 @@ The app must avoid medical, diagnostic or treatment claims.
 - LLM explanation personalization, if enabled later, may rewrite language only; it must not choose training actions.
 - Personalization reset must remove model state, audit records and pending personalization sync queue entries.
 - Population priors may use only aggregated or anonymized model updates and must never require direct identifiers or raw HealthKit data.
+
+## Profile Privacy
+
+- Gender identity is optional and for display/profile context only.
+- Training-norm sex is optional and used only for strength normalization.
+- Biological sex imported from HealthKit must be reviewed by the user before storage.
+- Body mass, height, body fat and lean mass imports must be field-by-field confirmable.
+- Bodyweight auto-sync is off by default.
+- Profile-derived priors are weak; personal workout history supersedes them as data accumulates.
+- Profile values must not be written into debug logs, crash logs, analytics or backend sync without explicit consent.
+
+## Supabase Sync Privacy
+
+- Supabase sync is optional and disabled without local config plus user/account enablement.
+- Workout sync, profile sync, HealthKit-derived sync, analytics sync, recommendation sync and personalization cloud sync are separate consent flags.
+- HealthKit-derived recovery rows may sync only when `healthkit_derived = true` and `cloud_sync_allowed = true`.
+- Personalization model state may sync only when personalization cloud sync is explicitly enabled.
+- Supabase client config may log only whether config is present or missing, never URL/key/token values.
+- Service-role keys are forbidden in app code, Xcode config, SwiftPM manifests, tests and Git.
+- RLS policies must remain enabled on every user-data table.
+- Client hard deletes are not exposed; use soft delete with `deleted_at`.
+- Live smoke tests must use normal Supabase Auth test users, never service-role keys.
+- Live test rows are marked with `pt3_sync_smoke_test` and cleaned up through soft delete.
+- Live Auth diagnostics may report only status/error classes such as `invalid_credentials`; they must not print emails, passwords, keys or tokens.
